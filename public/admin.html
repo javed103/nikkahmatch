@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NikkahMatch — Admin Dashboard</title>
+<style>
+  :root{--bg:#0d0500;--bg2:#1a0a00;--bgc:#1f0e02;--bgs:#2a1505;--gold:#c9922a;--goldl:#e8b84b;--goldd:rgba(201,146,42,.15);--cream:#f5ead8;--t2:rgba(245,234,216,.6);--t3:rgba(245,234,216,.3);--b1:rgba(201,146,42,.15);--b2:rgba(201,146,42,.3);--rose:#c45c5c;--green:#4caf82;--blue:#4a90e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--cream);min-height:100vh;display:flex}
+  /* SIDEBAR */
+  .sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--b1);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .sb-logo{padding:24px 20px 16px;border-bottom:1px solid var(--b1)}
+  .sb-logo-text{font-size:20px;font-weight:700;color:var(--cream)}
+  .sb-logo-text span{color:var(--gold)}
+  .sb-logo-sub{font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-top:2px}
+  .sb-nav{padding:16px 12px;flex:1}
+  .sb-section{font-size:11px;letter-spacing:1.5px;color:var(--t3);text-transform:uppercase;padding:8px 8px 4px;margin-top:8px}
+  .sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:var(--t2);transition:all .15s;text-decoration:none;margin:2px 0;border:none;background:none;width:100%;text-align:left}
+  .sb-item:hover{background:var(--bgs);color:var(--cream)}
+  .sb-item.active{background:var(--goldd);color:var(--goldl);border:1px solid var(--b2)}
+  .sb-item-ic{font-size:16px;width:20px;text-align:center}
+  .sb-user{padding:16px;border-top:1px solid var(--b1);font-size:13px;color:var(--t2)}
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .topbar{padding:16px 28px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+  .topbar-title{font-size:20px;font-weight:600}
+  .topbar-actions{display:flex;gap:10px;align-items:center}
+  .content{flex:1;overflow-y:auto;padding:28px}
+  /* PAGES */
+  .page{display:none}
+  .page.active{display:block}
+  /* CARDS */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+  .stat-card{background:var(--bgc);border:1px solid var(--b1);border-radius:16px;padding:20px}
+  .stat-card-icon{font-size:28px;margin-bottom:12px}
+  .stat-card-value{font-size:32px;font-weight:700;color:var(--goldl)}
+  .stat-card-label{font-size:13px;color:var(--t2);margin-top:4px}
+  .stat-card-trend{font-size:12px;color:var(--green);margin-top:6px}
+  /* TABLES */
+  .table-card{background:var(--bgc);border:1px solid var(--b1);border-radius:16px;overflow:hidden;margin-bottom:24px}
+  .table-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--b1)}
+  .table-title{font-size:16px;font-weight:600}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;padding:12px 20px;font-size:12px;letter-spacing:.5px;color:var(--t2);border-bottom:1px solid var(--b1);font-weight:600;background:rgba(0,0,0,.2)}
+  td{padding:12px 20px;font-size:14px;border-bottom:1px solid rgba(201,146,42,.06);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(201,146,42,.04)}
+  /* BADGES */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .badge-gold{background:var(--goldd);color:var(--goldl);border:1px solid var(--b2)}
+  .badge-green{background:rgba(76,175,130,.15);color:var(--green);border:1px solid rgba(76,175,130,.3)}
+  .badge-rose{background:rgba(196,92,92,.15);color:var(--rose);border:1px solid rgba(196,92,92,.3)}
+  .badge-blue{background:rgba(74,144,226,.15);color:var(--blue);border:1px solid rgba(74,144,226,.3)}
+  .badge-gray{background:rgba(245,234,216,.06);color:var(--t2);border:1px solid var(--b1)}
+  /* BUTTONS */
+  .btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+  .btn-p{background:linear-gradient(135deg,#c9922a,#e8b84b);color:#1a0a00}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-outline{background:transparent;border:1px solid var(--b2);color:var(--cream)}
+  .btn-rose{background:rgba(196,92,92,.15);color:var(--rose);border:1px solid rgba(196,92,92,.3)}
+  .btn-green{background:rgba(76,175,130,.15);color:var(--green);border:1px solid rgba(76,175,130,.3)}
+  /* SEARCH */
+  .search-bar{display:flex;align-items:center;gap:10px;background:var(--bgs);border:1px solid var(--b1);border-radius:10px;padding:8px 14px;min-width:220px}
+  .search-bar input{background:none;border:none;outline:none;color:var(--cream);font-size:14px;width:100%}
+  .search-bar input::placeholder{color:var(--t3)}
+  /* ALERTS */
+  .alert{padding:14px 18px;border-radius:12px;margin-bottom:16px;font-size:14px;display:flex;align-items:center;gap:10px}
+  .alert-warn{background:rgba(201,146,42,.12);border:1px solid rgba(201,146,42,.25);color:var(--goldl)}
+  .alert-success{background:rgba(76,175,130,.12);border:1px solid rgba(76,175,130,.25);color:var(--green)}
+  /* CHART PLACEHOLDER */
+  .chart-area{background:var(--bgs);border-radius:12px;padding:20px;min-height:160px;display:flex;align-items:flex-end;gap:6px;position:relative;overflow:hidden}
+  .chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .chart-bar{width:100%;background:linear-gradient(0deg,#c9922a,#e8b84b);border-radius:4px 4px 0 0;transition:height .5s ease;min-height:4px}
+  .chart-lbl{font-size:10px;color:var(--t3)}
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-bg.open{display:flex}
+  .modal-box{background:var(--bgc);border:1px solid var(--b1);border-radius:20px;padding:28px;width:100%;max-width:480px}
+  .modal-title{font-size:18px;font-weight:700;margin-bottom:16px}
+  .form-g{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .form-l{font-size:12px;color:var(--t2)}
+  .form-i{background:var(--bgs);border:1px solid var(--b1);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--cream);outline:none;border:1.5px solid var(--b1)}
+  .form-i:focus{border-color:var(--gold)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  /* RESPONSIVE */
+  @media(max-width:768px){.sidebar{display:none}.stat-grid{grid-template-columns:1fr 1fr}}
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--bgc);border:1px solid var(--b2);border-radius:10px;padding:12px 20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+  select.form-i option{background:#1a0a00}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-text">Nikkah<span>Match</span></div>
+    <div class="sb-logo-sub">Admin Panel</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <button class="sb-item active" onclick="gotoPage('dashboard',this)"><span class="sb-item-ic">📊</span> Dashboard</button>
+    <div class="sb-section">Users</div>
+    <button class="sb-item" onclick="gotoPage('users',this)"><span class="sb-item-ic">👥</span> All Users</button>
+    <button class="sb-item" onclick="gotoPage('reports',this)"><span class="sb-item-ic">🚩</span> Reports <span id="reportBadge" style="margin-left:auto;background:var(--rose);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;display:none"></span></button>
+    <div class="sb-section">Content</div>
+    <button class="sb-item" onclick="gotoPage('photos',this)"><span class="sb-item-ic">📸</span> Photo Review</button>
+    <div class="sb-section">Config</div>
+    <button class="sb-item" onclick="gotoPage('settings',this)"><span class="sb-item-ic">⚙️</span> Settings</button>
+  </nav>
+  <div class="sb-user">
+    <div style="font-size:12px;color:var(--t3)">Signed in as</div>
+    <div style="font-size:14px;font-weight:600;margin-top:2px" id="adminName">Admin</div>
+    <button class="sb-item" onclick="logout()" style="margin-top:8px;color:var(--rose);padding:8px 0">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div id="topbarSearch" style="display:none">
+        <div class="search-bar"><span style="color:var(--t3)">🔍</span><input type="text" placeholder="Search users..." id="userSearch" oninput="filterUsers(this.value)"/></div>
+      </div>
+      <span style="font-size:12px;color:var(--t2)" id="lastRefresh"></span>
+      <button class="btn btn-p btn-sm" onclick="refreshCurrent()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- LOGIN PAGE -->
+    <div class="page active" id="page-login" style="max-width:380px;margin:80px auto">
+      <div style="text-align:center;margin-bottom:32px">
+        <div style="font-size:48px;margin-bottom:12px">🌙</div>
+        <div style="font-size:24px;font-weight:700">NikkahMatch Admin</div>
+        <div style="font-size:14px;color:var(--t2);margin-top:4px">Sign in with your admin credentials</div>
+      </div>
+      <div class="form-g"><label class="form-l">Email</label><input class="form-i" id="login-email" type="email" placeholder="admin@nikkahmatch.com"/></div>
+      <div class="form-g"><label class="form-l">Password</label><input class="form-i" id="login-pass" type="password" placeholder="Your admin password" onkeydown="if(e.key==='Enter')doAdminLogin()"/></div>
+      <button class="btn btn-p" style="width:100%;padding:14px;margin-top:8px" onclick="doAdminLogin()">Sign In →</button>
+      <div id="login-error" style="color:var(--rose);font-size:13px;margin-top:10px;text-align:center"></div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page" id="page-dashboard">
+      <div class="stat-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-card-icon">👥</div><div class="stat-card-value" id="s-total">—</div><div class="stat-card-label">Total Users</div><div class="stat-card-trend" id="s-week">— new this week</div></div>
+        <div class="stat-card"><div class="stat-card-icon">🟢</div><div class="stat-card-value" id="s-active">—</div><div class="stat-card-label">Active Today</div></div>
+        <div class="stat-card"><div class="stat-card-icon">💛</div><div class="stat-card-value" id="s-matches">—</div><div class="stat-card-label">Total Matches</div></div>
+        <div class="stat-card"><div class="stat-card-icon">💬</div><div class="stat-card-value" id="s-messages">—</div><div class="stat-card-label">Messages Sent</div></div>
+        <div class="stat-card"><div class="stat-card-icon">👑</div><div class="stat-card-value" id="s-premium">—</div><div class="stat-card-label">Premium Users</div></div>
+        <div class="stat-card"><div class="stat-card-icon">🛡️</div><div class="stat-card-value" id="s-verified">—</div><div class="stat-card-label">Verified Profiles</div></div>
+        <div class="stat-card"><div class="stat-card-icon">🚩</div><div class="stat-card-value" id="s-reports">—</div><div class="stat-card-label">Pending Reports</div></div>
+        <div class="stat-card"><div class="stat-card-icon">📊</div><div class="stat-card-value" id="s-profiles">—</div><div class="stat-card-label">Total Profiles</div></div>
+      </div>
+      <!-- Chart -->
+      <div class="table-card" style="margin-bottom:24px">
+        <div class="table-hdr"><div class="table-title">📈 Signups (last 7 days)</div></div>
+        <div style="padding:20px"><div class="chart-area" id="chart"></div></div>
+      </div>
+    </div>
+
+    <!-- USERS PAGE -->
+    <div class="page" id="page-users">
+      <div class="table-card">
+        <div class="table-hdr">
+          <div class="table-title">All Users</div>
+          <button class="btn btn-p btn-sm" onclick="openModal('addPremiumModal')">+ Grant Premium</button>
+        </div>
+        <table>
+          <thead><tr><th>User</th><th>Location</th><th>Status</th><th>Joined</th><th>Last Seen</th><th>Actions</th></tr></thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="page-reports">
+      <div class="table-card">
+        <div class="table-hdr"><div class="table-title">User Reports</div></div>
+        <table>
+          <thead><tr><th>Reporter</th><th>Reported</th><th>Reason</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="reportsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PHOTOS PAGE -->
+    <div class="page" id="page-photos">
+      <div class="alert alert-warn">ℹ️ Photo moderation requires additional implementation. Below shows users without verified photos.</div>
+      <div class="table-card">
+        <div class="table-hdr"><div class="table-title">Profiles Pending Verification</div></div>
+        <table>
+          <thead><tr><th>Profile</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="photosTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="table-card">
+        <div class="table-hdr"><div class="table-title">System Status</div></div>
+        <table>
+          <tbody id="settingsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ADD PREMIUM MODAL -->
+<div class="modal-bg" id="addPremiumModal" onclick="if(event.target===this)closeModal('addPremiumModal')">
+  <div class="modal-box">
+    <div class="modal-title">👑 Grant Premium Access</div>
+    <div class="form-g"><label class="form-l">User ID or Email</label><input class="form-i" id="pm-user" placeholder="User ID or email"/></div>
+    <div class="form-g"><label class="form-l">Duration (days)</label>
+      <select class="form-i" id="pm-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('addPremiumModal')">Cancel</button>
+      <button class="btn btn-p" onclick="grantPremiumFromModal()">Grant Premium</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let adminToken = localStorage.getItem('nm_admin_token');
+let currentPage = 'login';
+const API = '';
+
+// Init
+window.addEventListener('DOMContentLoaded', async () => {
+  if (adminToken) {
+    const ok = await verifyAdminToken();
+    if (ok) { showApp(); return; }
+  }
+  showPage('login');
+});
+
+async function apiFetch(url, opts = {}) {
+  return fetch(API + url, {
+    headers: { 'Content-Type': 'application/json', ...(adminToken ? { Authorization: 'Bearer ' + adminToken } : {}), ...opts.headers },
+    ...opts
+  });
+}
+
+async function verifyAdminToken() {
+  try {
+    const r = await apiFetch('/api/auth/me');
+    if (!r.ok) return false;
+    const data = await r.json();
+    if (data.role !== 'admin') return false;
+    document.getElementById('adminName').textContent = data.profile?.name || data.email;
+    return true;
+  } catch { return false; }
+}
+
+async function doAdminLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  try {
+    const r = await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
+    const data = await r.json();
+    if (!r.ok || data.user?.role !== 'admin') {
+      document.getElementById('login-error').textContent = data.error || 'Not an admin account';
+      return;
+    }
+    adminToken = data.token;
+    localStorage.setItem('nm_admin_token', adminToken);
+    document.getElementById('adminName').textContent = data.user.profile?.name || email;
+    showApp();
+  } catch { document.getElementById('login-error').textContent = 'Connection failed. Is the server running?'; }
+}
+
+function showApp() {
+  document.querySelector('.sidebar').style.display = 'flex';
+  gotoPage('dashboard', document.querySelector('.sb-item'));
+  loadDashboard();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  currentPage = id;
+  document.getElementById('topbarSearch').style.display = id === 'users' ? 'block' : 'none';
+  document.getElementById('pageTitle').textContent = { dashboard: 'Dashboard', users: 'All Users', reports: 'Reports', photos: 'Photo Review', settings: 'Settings', login: 'Sign In' }[id] || id;
+}
+
+function gotoPage(page, btn) {
+  showPage(page);
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('lastRefresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'users') loadUsers();
+  if (page === 'reports') loadReports();
+  if (page === 'photos') loadPhotos();
+  if (page === 'settings') loadSettings();
+}
+
+function refreshCurrent() { gotoPage(currentPage, document.querySelector('.sb-item.active')); }
+
+// ── DASHBOARD ─────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const r = await apiFetch('/api/admin/stats');
+    if (!r.ok) return;
+    const s = await r.json();
+    document.getElementById('s-total').textContent = s.totalUsers?.toLocaleString() || 0;
+    document.getElementById('s-active').textContent = s.activeToday?.toLocaleString() || 0;
+    document.getElementById('s-matches').textContent = s.totalMatches?.toLocaleString() || 0;
+    document.getElementById('s-messages').textContent = s.totalMessages?.toLocaleString() || 0;
+    document.getElementById('s-premium').textContent = s.premiumUsers?.toLocaleString() || 0;
+    document.getElementById('s-verified').textContent = s.verifiedProfiles?.toLocaleString() || 0;
+    document.getElementById('s-reports').textContent = s.pendingReports || 0;
+    document.getElementById('s-profiles').textContent = s.totalProfiles?.toLocaleString() || 0;
+    document.getElementById('s-week').textContent = `+${s.newUsersWeek || 0} new this week`;
+    if (s.pendingReports > 0) {
+      const b = document.getElementById('reportBadge');
+      b.textContent = s.pendingReports; b.style.display = 'inline';
+    }
+    renderChart(s.dailySignups || []);
+  } catch(e) { toast('Failed to load stats: ' + e.message); }
+}
+
+function renderChart(data) {
+  const chart = document.getElementById('chart');
+  if (!data.length) {
+    // Generate fake chart data for demo
+    data = Array.from({length:7}, (_,i) => ({ date: `Day ${i+1}`, count: Math.floor(Math.random() * 20) + 2 }));
+  }
+  const max = Math.max(...data.map(d => d.count), 1);
+  chart.innerHTML = data.map(d => `
+    <div class="chart-bar-wrap">
+      <div style="font-size:11px;color:var(--gold);margin-bottom:4px">${d.count}</div>
+      <div class="chart-bar" style="height:${Math.round((d.count/max)*120)+4}px"></div>
+      <div class="chart-lbl">${d.date?.slice(-5) || ''}</div>
+    </div>
+  `).join('');
+}
+
+// ── USERS ─────────────────────────────────────────
+let allUsers = [];
+async function loadUsers() {
+  try {
+    const r = await apiFetch('/api/admin/users?limit=200');
+    if (!r.ok) return;
+    allUsers = await r.json();
+    renderUsers(allUsers);
+  } catch(e) { toast('Failed to load users'); }
+}
+
+function renderUsers(users) {
+  const tbody = document.getElementById('usersTable');
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div style="font-weight:600">${u.name || '—'}</div>
+        <div style="font-size:12px;color:var(--t2)">${u.email}</div>
+        ${u.is_premium ? '<span class="badge badge-gold">👑 Premium</span>' : ''}
+        ${u.is_verified ? '<span class="badge badge-green" style="margin-left:4px">✓ Verified</span>' : ''}
+      </td>
+      <td><div style="font-size:13px">${u.city || '—'}, ${u.country || ''}</div></td>
+      <td>
+        ${u.is_banned ? '<span class="badge badge-rose">🚫 Banned</span>' : '<span class="badge badge-green">✓ Active</span>'}
+        ${u.role === 'admin' ? '<span class="badge badge-blue" style="margin-left:4px">Admin</span>' : ''}
+      </td>
+      <td style="font-size:12px;color:var(--t2)">${fmtDate(u.created_at)}</td>
+      <td style="font-size:12px;color:var(--t2)">${fmtDate(u.last_seen)}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${!u.is_verified ? `<button class="btn btn-green btn-sm" onclick="verifyUser('${u.id}',this)">Verify</button>` : ''}
+          ${!u.is_premium ? `<button class="btn btn-sm badge-gold" style="background:var(--goldd);color:var(--goldl);border:1px solid var(--b2)" onclick="grantPremium('${u.id}',30,this)">Premium</button>` : ''}
+          ${u.is_banned
+            ? `<button class="btn btn-green btn-sm" onclick="unbanUser('${u.id}',this)">Unban</button>`
+            : `<button class="btn btn-rose btn-sm" onclick="banUser('${u.id}',this)">Ban</button>`}
+        </div>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--t2);padding:32px">No users found</td></tr>';
+}
+
+function filterUsers(q) {
+  const filtered = allUsers.filter(u =>
+    u.email?.toLowerCase().includes(q.toLowerCase()) ||
+    u.name?.toLowerCase().includes(q.toLowerCase()) ||
+    u.city?.toLowerCase().includes(q.toLowerCase())
+  );
+  renderUsers(filtered);
+}
+
+async function verifyUser(id, btn) {
+  btn.disabled = true; btn.textContent = '...';
+  const r = await apiFetch(`/api/admin/users/${id}/verify`, { method: 'POST' });
+  if (r.ok) { toast('✅ Profile verified'); loadUsers(); } else { btn.disabled = false; btn.textContent = 'Verify'; }
+}
+
+async function grantPremium(id, days, btn) {
+  if (btn) { btn.disabled = true; }
+  const r = await apiFetch(`/api/admin/users/${id}/premium`, { method: 'POST', body: JSON.stringify({ days }) });
+  if (r.ok) { toast(`👑 Premium granted for ${days} days`); loadUsers(); }
+}
+
+async function banUser(id, btn) {
+  if (!confirm('Ban this user? They will be unable to log in.')) return;
+  btn.disabled = true;
+  const r = await apiFetch(`/api/admin/users/${id}/ban`, { method: 'POST' });
+  if (r.ok) { toast('🚫 User banned'); loadUsers(); }
+}
+
+async function unbanUser(id, btn) {
+  btn.disabled = true;
+  const r = await apiFetch(`/api/admin/users/${id}/unban`, { method: 'POST' });
+  if (r.ok) { toast('✅ User unbanned'); loadUsers(); }
+}
+
+async function grantPremiumFromModal() {
+  const userInput = document.getElementById('pm-user').value.trim();
+  const days = parseInt(document.getElementById('pm-days').value);
+  if (!userInput) { toast('Please enter user ID or email'); return; }
+  // Find user by email or ID
+  const user = allUsers.find(u => u.id === userInput || u.email === userInput);
+  if (!user) { toast('User not found. Load the users list first.'); return; }
+  await grantPremium(user.id, days, null);
+  closeModal('addPremiumModal');
+}
+
+// ── REPORTS ───────────────────────────────────────
+async function loadReports() {
+  const r = await apiFetch('/api/admin/reports');
+  if (!r.ok) return;
+  const reports = await r.json();
+  document.getElementById('reportsTable').innerHTML = reports.map(rep => `
+    <tr>
+      <td style="font-size:13px">${rep.reporter_name || rep.reporter_id?.slice(0,8) || '—'}</td>
+      <td style="font-size:13px">${rep.reported_name || rep.reported_id?.slice(0,8) || '—'}</td>
+      <td><span class="badge badge-gray">${rep.reason}</span></td>
+      <td style="font-size:12px;color:var(--t2)">${fmtDate(rep.created_at)}</td>
+      <td>${statusBadge(rep.status)}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-green btn-sm" onclick="resolveReport('${rep.id}','resolved',this)">Resolve</button>
+          <button class="btn btn-rose btn-sm" onclick="banUser('${rep.reported_id}',this)">Ban User</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--t2);padding:32px">No reports</td></tr>';
+}
+
+async function resolveReport(id, status, btn) {
+  btn.disabled = true;
+  await apiFetch(`/api/admin/reports/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
+  toast('Report marked as ' + status);
+  loadReports();
+}
+
+function statusBadge(s) {
+  const m = { pending: 'badge-gold', reviewed: 'badge-blue', resolved: 'badge-green' };
+  return `<span class="badge ${m[s] || 'badge-gray'}">${s}</span>`;
+}
+
+// ── PHOTOS ────────────────────────────────────────
+async function loadPhotos() {
+  const r = await apiFetch('/api/admin/users?limit=200');
+  if (!r.ok) return;
+  const users = await r.json();
+  const unverified = users.filter(u => !u.is_verified);
+  document.getElementById('photosTable').innerHTML = unverified.map(u => `
+    <tr>
+      <td>
+        <div style="font-weight:600">${u.name || '—'}</div>
+        <div style="font-size:12px;color:var(--t2)">${u.email}</div>
+      </td>
+      <td style="font-size:12px;color:var(--t2)">${fmtDate(u.created_at)}</td>
+      <td>
+        <button class="btn btn-green btn-sm" onclick="verifyUser('${u.id}',this)">Verify Profile</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--green);padding:32px">✅ All profiles verified!</td></tr>';
+}
+
+// ── SETTINGS ──────────────────────────────────────
+async function loadSettings() {
+  const tbody = document.getElementById('settingsTable');
+  const checks = [
+    { label: 'Server', check: async () => { const r = await fetch('/api/health'); return r.ok ? '🟢 Online' : '🔴 Offline'; }},
+    { label: 'Database', check: async () => { const r = await apiFetch('/api/admin/stats'); return r.ok ? '🟢 Connected' : '🔴 Error'; }},
+    { label: 'Stripe', check: async () => { const r = await fetch('/api/payments/plans'); const d = await r.json(); return d.stripeConfigured ? '🟢 Configured' : '🟡 Not configured'; }},
+    { label: 'Resend Email', check: async () => process.env?.RESEND_API_KEY ? '🟢 Configured' : '🟡 Not configured (dev mode)' },
+    { label: 'Push Notifications', check: async () => { const r = await fetch('/api/payments/vapid-public-key'); const d = await r.json(); return d.publicKey ? '🟢 Configured' : '🟡 Not configured'; }},
+    { label: 'Cloudinary Photos', check: async () => '🟡 Check server logs' },
+  ];
+  tbody.innerHTML = checks.map(c => `<tr><td style="font-weight:500">${c.label}</td><td id="check-${c.label.replace(/\s/g,'-')}" style="color:var(--t2)">Checking...</td></tr>`).join('');
+  for (const c of checks) {
+    try {
+      const result = await c.check();
+      document.getElementById('check-' + c.label.replace(/\s/g,'-')).textContent = result;
+    } catch { document.getElementById('check-' + c.label.replace(/\s/g,'-')).textContent = '⚠️ Error'; }
+  }
+}
+
+// ── UTILS ─────────────────────────────────────────
+function logout() { localStorage.removeItem('nm_admin_token'); adminToken = null; location.reload(); }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+let toastT;
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3000); }
+function fmtDate(d) { if (!d) return '—'; return new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+</script>
+</body>
+</html>

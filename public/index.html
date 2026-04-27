@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <title>NikkahMatch — Halal Matchmaking</title>
+  <meta name="theme-color" content="#0d0500"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="NikkahMatch"/>
+  <meta name="description" content="The premium halal matchmaking app for Muslim singles worldwide"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+  <link rel="icon" href="/icons/icon-192.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <style>
+    :root {
+      --bg: #0d0500; --bg2: #1a0a00; --bgc: #1f0e02; --bgs: #2a1505;
+      --gold: #c9922a; --goldl: #e8b84b; --goldd: rgba(201,146,42,.2);
+      --cream: #f5ead8; --creamd: rgba(245,234,216,.7);
+      --rose: #c45c5c; --green: #4caf82;
+      --t1: #f5ead8; --t2: rgba(245,234,216,.6); --t3: rgba(245,234,216,.35);
+      --b1: rgba(201,146,42,.15); --b2: rgba(201,146,42,.35);
+      --r: 20px; --rs: 12px;
+      --fd: 'Playfair Display',serif; --fb: 'DM Sans',sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;overflow:hidden}
+    body{font-family:var(--fb);background:var(--bg);color:var(--t1);max-width:430px;margin:0 auto;height:100dvh;overflow:hidden;position:relative}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1}
+    .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;z-index:10}
+    .screen.active{display:flex}
+
+    /* ── SPLASH ── */
+    #s-splash{background:radial-gradient(ellipse at 30% 20%,#3d1a00,#0d0500 60%);align-items:center;justify-content:center;padding:40px 32px;text-align:center}
+    .geo{position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,transparent,transparent 28px,rgba(201,146,42,.04) 28px,rgba(201,146,42,.04) 29px),repeating-linear-gradient(-45deg,transparent,transparent 28px,rgba(201,146,42,.04) 28px,rgba(201,146,42,.04) 29px);pointer-events:none}
+    .logo-icon{width:90px;height:90px;background:linear-gradient(135deg,#c9922a,#e8b84b);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:42px;margin:0 auto 16px;box-shadow:0 8px 32px rgba(201,146,42,.4)}
+    .logo-text{font-family:var(--fd);font-size:32px;font-weight:700}
+    .logo-sub{font-size:13px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-top:4px}
+    .tagline{font-family:var(--fd);font-size:20px;font-style:italic;color:var(--creamd);line-height:1.5;margin:32px 0 48px;position:relative;z-index:2}
+
+    /* ── BUTTONS ── */
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 24px;border-radius:var(--rs);font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;border:none;outline:none;transition:all .2s;position:relative;overflow:hidden}
+    .btn:active{transform:scale(.97)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-p{background:linear-gradient(135deg,#c9922a,#e8b84b);color:#1a0a00}
+    .btn-p:hover{box-shadow:0 8px 24px rgba(201,146,42,.4)}
+    .btn-o{background:transparent;border:1.5px solid var(--b2);color:var(--cream)}
+    .btn-o:hover{background:var(--goldd)}
+    .btn-g{background:transparent;color:var(--t2);font-size:14px}
+    .btn-sm{padding:10px 18px;font-size:13px}
+    .icon-btn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;transition:all .2s;background:var(--bgc);border:1px solid var(--b1)}
+    .icon-btn:active{transform:scale(.9)}
+
+    /* ── FORM ── */
+    .form-g{display:flex;flex-direction:column;gap:8px}
+    .form-l{font-size:13px;color:var(--t2);font-weight:500}
+    .form-i{background:var(--bgs);border:1.5px solid var(--b1);border-radius:var(--rs);padding:14px 16px;font-family:var(--fb);font-size:15px;color:var(--cream);outline:none;transition:border-color .2s;width:100%}
+    .form-i:focus{border-color:var(--gold)}
+    .form-i::placeholder{color:var(--t3)}
+    select.form-i option{background:#2a1505}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .gender-sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .g-btn{padding:14px;border-radius:var(--rs);background:var(--bgs);border:1.5px solid var(--b1);color:var(--t2);font-size:14px;font-weight:500;cursor:pointer;text-align:center;transition:all .2s}
+    .g-btn.sel{border-color:var(--gold);color:var(--gold);background:var(--goldd)}
+
+    /* ── AUTH ── */
+    #s-auth{background:var(--bg2)}
+    .auth-hdr{padding:56px 24px 24px;background:linear-gradient(180deg,rgba(61,26,0,.8),transparent)}
+    .auth-tabs{display:flex;background:var(--bgs);border-radius:var(--rs);padding:4px;margin-bottom:32px}
+    .a-tab{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--t3);transition:all .2s}
+    .a-tab.active{background:var(--gold);color:#1a0a00}
+
+    /* ── APP LAYOUT ── */
+    #s-app{background:var(--bg)}
+    .app-hdr{display:flex;align-items:center;justify-content:space-between;padding:52px 20px 16px;z-index:20;flex-shrink:0}
+    .hdr-logo{font-family:var(--fd);font-size:24px;font-weight:700}
+    .hdr-logo span{color:var(--gold)}
+    .tab-v{display:none;flex:1;overflow:hidden;flex-direction:column}
+    .tab-v.active{display:flex}
+
+    /* ── BOTTOM NAV ── */
+    .bnav{position:absolute;bottom:0;left:0;right:0;height:80px;display:flex;align-items:center;background:var(--bg2);border-top:1px solid var(--b1);padding:0 8px;padding-bottom:env(safe-area-inset-bottom,0);z-index:30}
+    .ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;cursor:pointer;transition:all .2s;border-radius:12px;border:none;background:none;position:relative}
+    .ni-ic{font-size:22px}
+    .ni-lb{font-size:11px;color:var(--t3);transition:color .2s}
+    .ni.active .ni-lb{color:var(--gold)}
+    .ni.active .ni-ic{filter:drop-shadow(0 0 6px rgba(201,146,42,.6))}
+    .ni .badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--rose);color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:10px;min-width:18px;text-align:center}
+
+    /* ── DISCOVER ── */
+    #tab-discover{padding:0 20px 20px}
+    .swipe-area{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+    .s-card{position:absolute;width:100%;max-height:520px;border-radius:28px;overflow:hidden;cursor:grab;user-select:none;transform-origin:bottom center;box-shadow:0 20px 60px rgba(0,0,0,.7);will-change:transform}
+    .s-card.back{transform:scale(.95) translateY(12px);z-index:1}
+    .s-card.back2{transform:scale(.90) translateY(24px);z-index:0}
+    .s-card.front{z-index:3}
+    .card-img{width:100%;min-height:400px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3d1a00,#1a0a00);font-size:80px;position:relative;overflow:hidden}
+    .card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .card-ov{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.6) 60%,transparent);padding:24px 20px 20px}
+    .card-name{font-family:var(--fd);font-size:26px;font-weight:700;color:#fff}
+    .card-age{color:var(--gold);font-size:18px;font-weight:600}
+    .card-loc{color:rgba(255,255,255,.7);font-size:13px;margin-top:4px}
+    .card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .ctag{background:rgba(201,146,42,.2);border:1px solid rgba(201,146,42,.3);color:var(--goldl);font-size:11px;padding:4px 10px;border-radius:20px}
+    .like-ind{position:absolute;top:32px;left:24px;background:var(--green);color:#fff;padding:8px 20px;border-radius:12px;font-size:22px;font-weight:800;letter-spacing:2px;transform:rotate(-20deg);opacity:0;border:3px solid #fff;pointer-events:none}
+    .nope-ind{position:absolute;top:32px;right:24px;background:var(--rose);color:#fff;padding:8px 20px;border-radius:12px;font-size:22px;font-weight:800;letter-spacing:2px;transform:rotate(20deg);opacity:0;border:3px solid #fff;pointer-events:none}
+    .ver-badge{position:absolute;top:16px;right:16px;background:var(--gold);color:#1a0a00;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+    .swipe-acts{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 0 8px;flex-shrink:0}
+    .act-pass{width:58px;height:58px;background:var(--bgc);border:2px solid var(--rose);color:var(--rose);font-size:22px}
+    .act-like{width:70px;height:70px;background:linear-gradient(135deg,#c9922a,#e8b84b);color:#1a0a00;font-size:28px;border:none}
+    .act-super{width:52px;height:52px;background:var(--bgc);border:2px solid #4a90e2;color:#4a90e2;font-size:20px}
+    .act-back{width:46px;height:46px;background:var(--bgc);border:2px solid var(--b1);color:var(--t3);font-size:16px}
+    .swipe-hint{text-align:center;font-size:12px;color:var(--t3);padding-bottom:8px;flex-shrink:0}
+
+    /* ── EXPLORE ── */
+    #tab-explore{overflow-y:auto;padding:0 20px 100px}
+    .search-bar{display:flex;align-items:center;gap:12px;background:var(--bgs);border:1.5px solid var(--b1);border-radius:var(--rs);padding:12px 16px;margin-bottom:16px}
+    .search-bar input{flex:1;background:none;border:none;outline:none;font-family:var(--fb);font-size:15px;color:var(--cream)}
+    .search-bar input::placeholder{color:var(--t3)}
+    .fchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px;scrollbar-width:none}
+    .fchips::-webkit-scrollbar{display:none}
+    .fchip{flex-shrink:0;padding:8px 16px;border-radius:20px;border:1.5px solid var(--b1);background:transparent;color:var(--t2);font-size:13px;cursor:pointer;transition:all .2s}
+    .fchip.active{border-color:var(--gold);color:var(--gold);background:var(--goldd)}
+    .egrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ecard{border-radius:18px;overflow:hidden;cursor:pointer;position:relative;aspect-ratio:3/4;background:var(--bgs);display:flex;align-items:center;justify-content:center;font-size:52px;transition:transform .2s}
+    .ecard:active{transform:scale(.97)}
+    .ecard-ov{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 60%);padding:12px}
+    .ecard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .ecard-name{font-size:15px;font-weight:600;color:#fff}
+    .ecard-info{font-size:12px;color:rgba(255,255,255,.65)}
+    .eheart{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:none;color:#fff}
+
+    /* ── MATCHES ── */
+    #tab-matches{overflow-y:auto;padding:0 20px 100px}
+    .sec-title{font-family:var(--fd);font-size:20px;font-weight:600;margin:16px 0 12px}
+    .new-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+    .new-row::-webkit-scrollbar{display:none}
+    .m-bubble{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+    .m-av{width:64px;height:64px;border-radius:50%;font-size:28px;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--gold);background:var(--bgs);position:relative;overflow:hidden}
+    .m-av img{width:100%;height:100%;object-fit:cover}
+    .m-av-nm{font-size:12px;color:var(--t2);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    .convos{display:flex;flex-direction:column;gap:4px}
+    .ci{display:flex;align-items:center;gap:14px;padding:14px 12px;border-radius:var(--rs);cursor:pointer;transition:background .15s}
+    .ci:hover,.ci.unread{background:rgba(201,146,42,.06)}
+    .ci-av{width:56px;height:56px;border-radius:50%;font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bgs);border:2px solid var(--b1);overflow:hidden}
+    .ci-av img{width:100%;height:100%;object-fit:cover}
+    .ci-info{flex:1;min-width:0}
+    .ci-nm{font-size:15px;font-weight:600}
+    .ci-pre{font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+    .ci-time{font-size:12px;color:var(--t3);flex-shrink:0}
+    .udot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+    /* ── CHAT ── */
+    #s-chat{background:var(--bg);z-index:50}
+    .chat-hdr{display:flex;align-items:center;gap:14px;padding:52px 20px 16px;background:var(--bg2);border-bottom:1px solid var(--b1);flex-shrink:0}
+    .chat-back{background:none;border:none;color:var(--gold);font-size:20px;cursor:pointer;padding:4px}
+    .chat-info{flex:1}
+    .chat-nm{font-size:17px;font-weight:600}
+    .chat-st{font-size:12px;color:var(--green)}
+    .chat-msgs{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--b1) transparent}
+    .mg{display:flex;flex-direction:column;gap:2px}
+    .mg.me{align-items:flex-end}
+    .mg.them{align-items:flex-start}
+    .mb{max-width:75%;padding:12px 16px;border-radius:20px;font-size:14px;line-height:1.5}
+    .mb.them{background:var(--bgs);border:1px solid var(--b1);border-bottom-left-radius:6px}
+    .mb.me{background:linear-gradient(135deg,#c9922a,#e8b84b);color:#1a0a00;border-bottom-right-radius:6px}
+    .mb.sys{background:rgba(201,146,42,.1);border:1px solid var(--b1);color:var(--t2);font-size:12px;text-align:center;align-self:center;max-width:90%;border-radius:12px}
+    .m-time{font-size:11px;color:var(--t3);margin-top:2px}
+    .typing-ind{display:none;align-items:center;gap:6px;padding:8px 16px;font-size:13px;color:var(--t2)}
+    .typing-dots{display:flex;gap:4px}
+    .td{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:bounce .8s infinite}
+    .td:nth-child(2){animation-delay:.15s}
+    .td:nth-child(3){animation-delay:.3s}
+    .chat-inp-area{padding:12px 20px 32px;background:var(--bg2);border-top:1px solid var(--b1);display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .chat-inp{flex:1;background:var(--bgs);border:1.5px solid var(--b1);border-radius:24px;padding:12px 18px;font-family:var(--fb);font-size:14px;color:var(--cream);outline:none;resize:none;max-height:100px;transition:border-color .2s}
+    .chat-inp:focus{border-color:var(--gold)}
+    .chat-inp::placeholder{color:var(--t3)}
+    .chat-send{width:44px;height:44px;background:linear-gradient(135deg,#c9922a,#e8b84b);border-radius:50%;border:none;color:#1a0a00;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+    .chat-send:hover{transform:scale(1.05)}
+    .chap-banner{background:rgba(201,146,42,.12);border:1px solid rgba(201,146,42,.25);border-radius:var(--rs);padding:10px 14px;margin:0 20px 8px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--goldl)}
+
+    /* ── PROFILE ── */
+    #tab-profile{overflow-y:auto;padding-bottom:100px}
+    .p-hero{position:relative;height:280px;display:flex;align-items:flex-end;background:linear-gradient(135deg,#3d1a00,#1a0a00)}
+    .p-av-lg{font-size:80px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .p-av-lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .p-hero-ov{position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,5,0,.95),transparent 60%)}
+    .p-hero-info{position:absolute;bottom:0;left:0;right:0;padding:24px 20px}
+    .p-name{font-family:var(--fd);font-size:28px;font-weight:700}
+    .p-loc{color:var(--t2);font-size:14px;margin-top:4px}
+    .p-edit{position:absolute;top:56px;right:20px;background:var(--goldd);border:1.5px solid var(--b2);color:var(--gold);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
+    .p-stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bgc);border-bottom:1px solid var(--b1)}
+    .stat{padding:16px;text-align:center;border-right:1px solid var(--b1)}
+    .stat:last-child{border-right:none}
+    .stat-v{font-size:22px;font-weight:700;color:var(--gold)}
+    .stat-l{font-size:11px;color:var(--t3);margin-top:2px}
+    .p-sec{padding:20px}
+    .p-sec-t{font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+    .p-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--b1)}
+    .p-row:last-child{border-bottom:none}
+    .p-rl{font-size:13px;color:var(--t2)}
+    .p-rv{font-size:14px;font-weight:500}
+    .tags-row{display:flex;flex-wrap:wrap;gap:8px}
+    .tpill{background:var(--bgs);border:1px solid var(--b1);color:var(--creamd);font-size:13px;padding:6px 14px;border-radius:20px}
+    .tpill.gold{border-color:var(--gold);color:var(--gold);background:var(--goldd)}
+    .slist{display:flex;flex-direction:column;gap:2px}
+    .si{display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;transition:background .15s}
+    .si:hover{background:var(--bgs)}
+    .si-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .si-t{flex:1}
+    .si-lb{font-size:15px}
+    .si-sub{font-size:12px;color:var(--t3);margin-top:2px}
+    .si-ch{color:var(--t3);font-size:16px}
+
+    /* ── TOGGLE ── */
+    .tog{width:48px;height:26px;background:var(--bgs);border:2px solid var(--b1);border-radius:13px;position:relative;cursor:pointer;transition:all .3s;flex-shrink:0}
+    .tog.on{background:var(--gold);border-color:var(--gold)}
+    .tog::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:left .3s}
+    .tog.on::after{left:24px}
+
+    /* ── MODALS ── */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:none;align-items:flex-end}
+    .modal.open{display:flex}
+    .msheet{width:100%;background:var(--bgc);border-radius:28px 28px 0 0;padding:20px;max-height:92dvh;overflow-y:auto;animation:slideUp .3s ease}
+    .mhandle{width:36px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 20px}
+    .mtitle{font-family:var(--fd);font-size:22px;margin-bottom:20px}
+    .fsec{margin-bottom:24px}
+    .flb{font-size:13px;color:var(--t2);margin-bottom:10px;font-weight:500}
+    .rdiv{display:flex;align-items:center;gap:12px}
+    .rinp{flex:1;-webkit-appearance:none;background:var(--bgs);height:4px;border-radius:2px;outline:none}
+    .rinp::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);cursor:pointer}
+    .or-div{display:flex;align-items:center;gap:12px;margin:8px 0}
+    .or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--b1)}
+    .or-div span{font-size:12px;color:var(--t3)}
+    .divider{height:1px;background:var(--b1);margin:4px 0}
+
+    /* ── MATCH NOTIF ── */
+    .match-notif{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at center,rgba(61,26,0,.98),rgba(0,0,0,.99));display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}
+    .match-notif.show{display:flex}
+    .match-hrt{font-size:64px;margin-bottom:16px;animation:pulse 1s infinite}
+    .match-tit{font-family:var(--fd);font-size:42px;font-weight:700;color:var(--gold)}
+    .match-sub{font-size:16px;color:var(--creamd);margin:8px 0 32px}
+    .match-avs{display:flex;align-items:center;gap:16px;margin-bottom:32px}
+    .match-av{width:90px;height:90px;border-radius:50%;border:3px solid var(--gold);font-size:42px;display:flex;align-items:center;justify-content:center;background:var(--bgs);overflow:hidden}
+    .match-av img{width:100%;height:100%;object-fit:cover}
+
+    /* ── PREMIUM ── */
+    .pplans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+    .pplan{background:var(--bgs);border:1.5px solid var(--b1);border-radius:16px;padding:16px 10px;cursor:pointer;text-align:center;transition:all .2s}
+    .pplan.pop{border-color:var(--gold);background:var(--goldd)}
+    .pp-badge{font-size:10px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;min-height:14px}
+    .pp-dur{font-size:14px;font-weight:600}
+    .pp-price{font-size:20px;font-weight:700;color:var(--gold);margin-top:6px}
+    .pp-per{font-size:11px;color:var(--t3)}
+    .pfeats{text-align:left;margin-bottom:20px;display:flex;flex-direction:column;gap:10px}
+    .pfeat{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--creamd)}
+
+    /* ── LOADING ── */
+    .loading{display:flex;flex-direction:column;align-items:center;gap:16px;padding:60px 32px;text-align:center}
+    .spinner{width:40px;height:40px;border:3px solid var(--b1);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+    .empty{text-align:center;padding:60px 32px}
+    .empty-ic{font-size:64px;margin-bottom:16px}
+    .empty-t{font-family:var(--fd);font-size:22px;margin-bottom:8px}
+    .empty-tx{font-size:14px;color:var(--t2);line-height:1.6}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--bgs);border:1px solid var(--b2);border-radius:var(--rs);padding:12px 20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+    .toast.show{opacity:1}
+
+    /* ── ANIMATIONS ── */
+    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+    @keyframes swipeL{to{transform:translateX(-150%) rotate(-25deg);opacity:0}}
+    @keyframes swipeR{to{transform:translateX(150%) rotate(25deg);opacity:0}}
+    .swiping-l{animation:swipeL .45s ease forwards}
+    .swiping-r{animation:swipeR .45s ease forwards}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-thumb{background:var(--b1);border-radius:2px}
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══ MATCH NOTIFICATION ══ -->
+<div class="match-notif" id="matchNotif">
+  <div class="match-hrt">💛</div>
+  <div class="match-tit">It's a Match!</div>
+  <div class="match-sub">You and <span id="matchName">...</span> liked each other!</div>
+  <div class="match-avs">
+    <div class="match-av" id="matchAvOther">👩</div>
+    <div style="font-size:28px;color:var(--gold)">💕</div>
+    <div class="match-av" id="matchAvMe">👨</div>
+  </div>
+  <button class="btn btn-p" style="width:100%;margin-bottom:12px" onclick="openMatchChat()">Send a Message 💬</button>
+  <button class="btn btn-g" onclick="closeMatch()">Keep Discovering</button>
+</div>
+
+<!-- ══ SPLASH ══ -->
+<div class="screen active" id="s-splash">
+  <div class="geo"></div>
+  <div style="position:relative;z-index:2;animation:fadeUp .8s ease both">
+    <div class="logo-icon">🌙</div>
+    <div class="logo-text">NikkahMatch</div>
+    <div class="logo-sub">Halal Matchmaking</div>
+  </div>
+  <p class="tagline" style="animation:fadeUp .8s .2s ease both">"And among His signs is that He created for you mates from among yourselves — that you may dwell in tranquility"</p>
+  <div style="width:100%;display:flex;flex-direction:column;gap:12px;position:relative;z-index:2;animation:fadeUp .8s .4s ease both">
+    <button class="btn btn-p" onclick="showAuth('signup')">Get Started — It's Free</button>
+    <button class="btn btn-o" onclick="showAuth('login')">I already have an account</button>
+  </div>
+</div>
+
+<!-- ══ AUTH ══ -->
+<div class="screen" id="s-auth">
+  <div style="overflow-y:auto;flex:1">
+    <div class="auth-hdr">
+      <button class="btn-g" onclick="goTo('s-splash')" style="font-size:20px;margin-bottom:8px;padding:0;background:none;border:none;color:var(--gold);cursor:pointer">← Back</button>
+      <div style="font-family:var(--fd);font-size:28px;font-weight:700;margin-bottom:4px">Welcome 🌙</div>
+      <div style="font-size:14px;color:var(--t2)">Find your perfect halal match</div>
+    </div>
+    <div style="padding:0 24px">
+      <div class="auth-tabs">
+        <button class="a-tab active" id="tab-signup-btn" onclick="switchAuth('signup')">Create Account</button>
+        <button class="a-tab" id="tab-login-btn" onclick="switchAuth('login')">Sign In</button>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="f-signup" style="padding:0 24px 32px;display:flex;flex-direction:column;gap:16px">
+      <div class="form-g"><label class="form-l">Your First Name</label><input class="form-i" id="s-name" placeholder="e.g. Ahmad or Aisha"/></div>
+      <div class="form-g">
+        <label class="form-l">I am a</label>
+        <div class="gender-sel">
+          <div class="g-btn sel" id="g-brother" onclick="selGender('brother')">👨 Brother</div>
+          <div class="g-btn" id="g-sister" onclick="selGender('sister')">👩 Sister</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-g"><label class="form-l">Age</label><input class="form-i" id="s-age" type="number" placeholder="25" min="18" max="80"/></div>
+        <div class="form-g"><label class="form-l">Country</label>
+          <select class="form-i" id="s-country">
+            <option value="Germany">🇩🇪 Germany</option><option value="UK">🇬🇧 UK</option>
+            <option value="USA">🇺🇸 USA</option><option value="Pakistan">🇵🇰 Pakistan</option>
+            <option value="India">🇮🇳 India</option><option value="Turkey">🇹🇷 Turkey</option>
+            <option value="Morocco">🇲🇦 Morocco</option><option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+            <option value="UAE">🇦🇪 UAE</option><option value="Egypt">🇪🇬 Egypt</option>
+            <option value="Indonesia">🇮🇩 Indonesia</option><option value="Bangladesh">🇧🇩 Bangladesh</option>
+            <option value="Netherlands">🇳🇱 Netherlands</option><option value="Canada">🇨🇦 Canada</option>
+            <option value="France">🇫🇷 France</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-g"><label class="form-l">City</label><input class="form-i" id="s-city" placeholder="e.g. Aachen"/></div>
+      <div class="form-g"><label class="form-l">Ethnicity</label>
+        <select class="form-i" id="s-ethnicity">
+          <option>Arab</option><option>South Asian</option><option>Turkish</option>
+          <option>Black African</option><option>Caucasian</option><option>Southeast Asian</option>
+          <option>North African</option><option>Mixed</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-g"><label class="form-l">Islamic Practice</label>
+        <select class="form-i" id="s-practice">
+          <option>Practising</option><option>Moderately Practising</option>
+          <option>Not Practising</option><option>Revert/Convert</option>
+        </select>
+      </div>
+      <div class="form-g"><label class="form-l">Email</label><input class="form-i" id="s-email" type="email" placeholder="your@email.com"/></div>
+      <div class="form-g"><label class="form-l">Password (min 8 chars)</label><input class="form-i" id="s-pass" type="password" placeholder="Create a strong password"/></div>
+      <div style="display:flex;align-items:flex-start;gap:10px;background:var(--bgs);border:1px solid var(--b1);border-radius:12px;padding:12px">
+        <span style="font-size:20px">🛡️</span>
+        <div style="font-size:12px;color:var(--t2);line-height:1.5">Your profile is reviewed by our team. We take privacy and safety seriously — your data stays private and secure.</div>
+      </div>
+      <button class="btn btn-p" id="signup-btn" onclick="doSignup()">Create My Profile ✨</button>
+      <div class="or-div"><span>demo accounts available</span></div>
+      <button class="btn btn-o btn-sm" onclick="demoLogin()">🎭 Try with Demo Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="f-login" style="padding:0 24px 32px;display:none;flex-direction:column;gap:16px">
+      <div class="form-g"><label class="form-l">Email</label><input class="form-i" id="l-email" type="email" placeholder="your@email.com"/></div>
+      <div class="form-g"><label class="form-l">Password</label><input class="form-i" id="l-pass" type="password" placeholder="Your password"/></div>
+      <button class="btn btn-g btn-sm" onclick="forgotPassword()" style="align-self:flex-end;padding:4px 0;font-size:13px;color:var(--gold)">Forgot password?</button>
+      <button class="btn btn-p" id="login-btn" onclick="doLogin()">Sign In 🌙</button>
+      <div class="or-div"><span>or</span></div>
+      <button class="btn btn-o btn-sm" onclick="demoLogin()">🎭 Try Demo Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div class="screen" id="s-app">
+  <div class="app-hdr">
+    <div class="hdr-logo">Nikkah<span>Match</span></div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" onclick="showToast('🔔 Check matches tab')" style="font-size:18px;position:relative" id="notif-btn">🔔</button>
+      <button class="icon-btn" onclick="openModal('premiumModal')" style="background:var(--gold);color:#1a0a00;font-size:16px;border-color:var(--gold)">👑</button>
+    </div>
+  </div>
+
+  <!-- DISCOVER -->
+  <div class="tab-v active" id="tab-discover">
+    <div style="display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;padding:0 20px">
+      <button class="fchip active" onclick="chipSet(this)">All</button>
+      <button class="fchip" onclick="chipSet(this)">Verified ✓</button>
+      <button class="fchip" onclick="chipSet(this)">Recently Active</button>
+      <button class="fchip" onclick="openModal('filterModal')" style="display:flex;align-items:center;gap:4px">⚙️ Filters</button>
+    </div>
+    <div class="swipe-area" id="swipeArea"></div>
+    <div class="swipe-acts">
+      <button class="icon-btn act-back" onclick="undoSwipe()">↩️</button>
+      <button class="icon-btn act-pass" onclick="swipeCard('left')">✕</button>
+      <button class="icon-btn act-like" onclick="swipeCard('right')">♥</button>
+      <button class="icon-btn act-super" onclick="superLike()" title="Super Like" style="position:relative">⭐<span id="superLikeCount" style="position:absolute;top:-4px;right:-4px;background:var(--blue);color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;font-weight:700"></span></button>
+    </div>
+    <div class="swipe-hint">← Pass &nbsp;|&nbsp; ♥ Like &nbsp;|&nbsp; ⭐ Super Like →</div>
+  </div>
+
+  <!-- EXPLORE -->
+  <div class="tab-v" id="tab-explore">
+    <div style="padding:0 20px">
+      <div class="search-bar">
+        <span style="font-size:16px;color:var(--t3)">🔍</span>
+        <input type="text" placeholder="Search name, city, ethnicity..." oninput="debounce(filterExplore,400)(this.value)"/>
+        <button onclick="openModal('filterModal')" style="background:none;border:none;color:var(--gold);font-size:18px;cursor:pointer">⚙️</button>
+      </div>
+      <div class="fchips" id="exploreChips">
+        <button class="fchip active" onclick="chipActive(this,'')">All</button>
+        <button class="fchip" onclick="chipActive(this,'Arab')">Arab</button>
+        <button class="fchip" onclick="chipActive(this,'South Asian')">South Asian</button>
+        <button class="fchip" onclick="chipActive(this,'Turkish')">Turkish</button>
+        <button class="fchip" onclick="chipActive(this,'African')">African</button>
+        <button class="fchip" onclick="chipActive(this,'North African')">North African</button>
+      </div>
+    </div>
+    <div class="egrid" id="exploreGrid" style="padding:0 20px 0"></div>
+  </div>
+
+  <!-- MATCHES -->
+  <div class="tab-v" id="tab-matches">
+    <div class="sec-title">New Matches 💛</div>
+    <div class="new-row" id="newMatchesRow"><div class="loading"><div class="spinner"></div></div></div>
+    <div class="divider" style="margin:8px 0 16px"></div>
+    <div class="sec-title">Conversations</div>
+    <div class="convos" id="convosList"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="tab-v" id="tab-profile">
+    <div class="p-hero">
+      <div class="p-av-lg" id="myAv">👤</div>
+      <div class="p-hero-ov"></div>
+      <div class="p-hero-info">
+        <div class="p-name" id="myName">Loading...</div>
+        <div class="p-loc" id="myLoc">📍 —</div>
+      </div>
+      <button class="p-edit" onclick="openModal('editModal')">✏️ Edit Profile</button>
+    </div>
+    <div class="p-stats">
+      <div class="stat"><div class="stat-v" id="st-given">0</div><div class="stat-l">Likes Given</div></div>
+      <div class="stat"><div class="stat-v" id="st-matches">0</div><div class="stat-l">Matches</div></div>
+      <div class="stat"><div class="stat-v" id="st-score">0%</div><div class="stat-l">Profile Score</div></div>
+    </div>
+    <div style="background:var(--bgc);border:1px solid rgba(76,175,130,.25);border-radius:var(--rs);margin:16px 20px 8px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="activateBoost()">
+      <span style="font-size:24px">🚀</span>
+      <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--green)" id="boostBtn">Boost Profile</div><div style="font-size:12px;color:var(--t2)">Appear at the top for 30 mins (Premium)</div></div>
+      <span style="color:var(--green)">→</span>
+    </div>
+    <div style="background:var(--bgc);border:1px solid var(--b1);border-radius:var(--rs);margin:0 20px 16px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openModal('verifyModal')">
+      <span style="font-size:24px">🛡️</span>
+      <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--gold)">Verify Your Profile</div><div style="font-size:12px;color:var(--t2)">Get a verified badge — 3× more matches</div></div>
+      <span style="color:var(--gold)">→</span>
+    </div>
+    <div class="p-sec">
+      <div class="p-sec-t">About Me</div>
+      <p id="myAbout" style="font-size:14px;color:var(--creamd);line-height:1.7">—</p>
+    </div>
+    <div class="p-sec" style="padding-top:0">
+      <div class="p-sec-t">Details</div>
+      <div class="p-row"><span class="p-rl">Ethnicity</span><span class="p-rv" id="d-eth">—</span></div>
+      <div class="p-row"><span class="p-rl">Practice</span><span class="p-rv" id="d-prac">—</span></div>
+      <div class="p-row"><span class="p-rl">Education</span><span class="p-rv" id="d-edu">—</span></div>
+      <div class="p-row"><span class="p-rl">Occupation</span><span class="p-rv" id="d-occ">—</span></div>
+      <div class="p-row"><span class="p-rl">Marital Status</span><span class="p-rv" id="d-mar">—</span></div>
+      <div class="p-row"><span class="p-rl">Languages</span><span class="p-rv" id="d-lang">—</span></div>
+    </div>
+    <div class="p-sec" style="padding-top:0">
+      <div class="p-sec-t">Interests</div>
+      <div class="tags-row" id="myInterests"></div>
+    </div>
+    <div class="p-sec" style="padding-top:0">
+      <div class="p-sec-t">Settings</div>
+      <div class="slist">
+        <div class="si" onclick="openModal('filterModal')">
+          <div class="si-ic" style="background:rgba(201,146,42,.15)">⚙️</div>
+          <div class="si-t"><div class="si-lb">Match Preferences</div><div class="si-sub">Age, location, ethnicity filters</div></div>
+          <span class="si-ch">›</span>
+        </div>
+        <div class="si" onclick="openModal('chaperoneModal')">
+          <div class="si-ic" style="background:rgba(76,175,130,.15)">👨‍👩‍👧</div>
+          <div class="si-t"><div class="si-lb">Wali / Chaperone</div><div class="si-sub">Add a guardian to conversations</div></div>
+          <span class="si-ch">›</span>
+        </div>
+        <div class="si">
+          <div class="si-ic" style="background:rgba(74,144,226,.15)">🔒</div>
+          <div class="si-t"><div class="si-lb">Privacy Mode</div><div class="si-sub">Blur photos until matched</div></div>
+          <div class="tog" id="privacyTog" onclick="togglePrivacy(this)"></div>
+        </div>
+        <div class="si" onclick="openModal('premiumModal')">
+          <div class="si-ic" style="background:rgba(201,146,42,.2)">👑</div>
+          <div class="si-t"><div class="si-lb">Premium Membership</div><div class="si-sub">Unlock all features</div></div>
+          <span class="si-ch" style="color:var(--gold)">›</span>
+        </div>
+        <div class="si" onclick="logout()">
+          <div class="si-ic" style="background:rgba(196,92,92,.15)">🚪</div>
+          <div class="si-t"><div class="si-lb" style="color:var(--rose)">Sign Out</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bnav">
+    <button class="ni active" onclick="switchTab('discover',this)"><div class="ni-ic">🔥</div><div class="ni-lb">Discover</div></button>
+    <button class="ni" onclick="switchTab('explore',this)"><div class="ni-ic">🔍</div><div class="ni-lb">Explore</div></button>
+    <button class="ni" onclick="switchTab('matches',this)" id="ni-matches"><div class="ni-ic">💬</div><div class="ni-lb">Matches</div></button>
+    <button class="ni" onclick="switchTab('profile',this)"><div class="ni-ic">👤</div><div class="ni-lb">Profile</div></button>
+  </nav>
+</div>
+
+<!-- ══ CHAT ══ -->
+<div class="screen" id="s-chat">
+  <div class="chat-hdr">
+    <button class="chat-back" onclick="goTo('s-app')">←</button>
+    <div id="chatAv" style="width:42px;height:42px;border-radius:50%;font-size:20px;display:flex;align-items:center;justify-content:center;background:var(--bgs);border:2px solid var(--b1);overflow:hidden;flex-shrink:0">👤</div>
+    <div class="chat-info">
+      <div class="chat-nm" id="chatName">Chat</div>
+      <div class="chat-st" id="chatStatus">● Loading...</div>
+    </div>
+    <div style="display:flex;gap:4px">
+      <button onclick="openModal('chaperoneModal')" style="background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;padding:8px">👨‍👩‍👧</button>
+      <button onclick="showToast('Video call coming soon')" style="background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;padding:8px">📹</button>
+    </div>
+  </div>
+  <div class="chap-banner" id="chapBanner" style="display:none">
+    <span>👨‍👩‍👧</span><span>Wali mode active — guardian can view this chat</span>
+    <span style="margin-left:auto;cursor:pointer;color:var(--t3)" onclick="this.closest('.chap-banner').style.display='none'">✕</span>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="typing-ind" id="typingInd"><span id="typingName"></span> is typing...<div class="typing-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>
+  <div class="chat-inp-area">
+    <textarea class="chat-inp" id="msgInp" placeholder="Type a message..." rows="1" onkeydown="chatKey(event)" oninput="onTyping()"></textarea>
+    <button class="chat-send" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<!-- ══ FILTER MODAL ══ -->
+<div class="modal" id="filterModal" onclick="maybeClose(event,this)">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mtitle">⚙️ Match Preferences</div>
+    <div class="fsec">
+      <div class="flb">Age Range: <span id="ageLbl">18 – 40</span></div>
+      <div class="rdiv" style="gap:8px">
+        <input type="range" class="rinp" min="18" max="80" value="18" id="ageMin" oninput="updAge()"/>
+        <input type="range" class="rinp" min="18" max="80" value="40" id="ageMax" oninput="updAge()"/>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="flb">Distance: <span id="distLbl">100 km</span></div>
+      <input type="range" class="rinp" min="5" max="500" value="100" oninput="document.getElementById('distLbl').textContent=this.value+' km'"/>
+    </div>
+    <div class="fsec">
+      <div class="flb">Islamic Practice</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <div class="fchip active" onclick="this.classList.toggle('active')">Practising</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Moderately</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Revert</div>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="flb">Ethnicity</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <div class="fchip active" onclick="this.classList.toggle('active')">All</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Arab</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">South Asian</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Turkish</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">African</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Caucasian</div>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="flb">Marital Status</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <div class="fchip active" onclick="this.classList.toggle('active')">Never Married</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Divorced</div>
+        <div class="fchip" onclick="this.classList.toggle('active')">Widowed</div>
+      </div>
+    </div>
+    <button class="btn btn-p" style="width:100%" onclick="closeModal('filterModal');showToast('✅ Filters applied!')">Apply Filters</button>
+  </div>
+</div>
+
+<!-- ══ PREMIUM MODAL ══ -->
+<div class="modal" id="premiumModal" onclick="maybeClose(event,this)">
+  <div class="msheet" style="text-align:center">
+    <div class="mhandle"></div>
+    <div style="font-size:60px;margin:8px 0 16px">👑</div>
+    <div style="font-family:var(--fd);font-size:26px;color:var(--gold);margin-bottom:8px">Upgrade to Premium</div>
+    <div style="font-size:14px;color:var(--t2);margin-bottom:24px;line-height:1.6">Unlock unlimited matches, see who liked you, and more</div>
+    <div class="pplans">
+      <div class="pplan" onclick="selPlan(this)"><div class="pp-badge">&nbsp;</div><div class="pp-dur">1 Week</div><div class="pp-price">€7</div><div class="pp-per">/week</div></div>
+      <div class="pplan pop" onclick="selPlan(this)"><div class="pp-badge">BEST VALUE</div><div class="pp-dur">3 Months</div><div class="pp-price">€39</div><div class="pp-per">/3 months</div></div>
+      <div class="pplan" onclick="selPlan(this)"><div class="pp-badge">&nbsp;</div><div class="pp-dur">1 Month</div><div class="pp-price">€15</div><div class="pp-per">/month</div></div>
+    </div>
+    <div class="pfeats">
+      <div class="pfeat">✅ See who liked your profile</div>
+      <div class="pfeat">✅ Unlimited likes & messages</div>
+      <div class="pfeat">✅ Advanced search filters</div>
+      <div class="pfeat">✅ Read receipts & Super Likes</div>
+      <div class="pfeat">✅ Boost profile visibility</div>
+      <div class="pfeat">✅ Incognito browsing mode</div>
+    </div>
+    <button class="btn btn-p" style="width:100%;margin-bottom:12px" id="subscribeBtn" onclick="startCheckout()">🔒 Subscribe Now</button>
+    <button class="btn btn-g" onclick="closeModal('premiumModal')">Maybe Later</button>
+  </div>
+</div>
+
+<!-- ══ CHAPERONE MODAL ══ -->
+<div class="modal" id="chaperoneModal" onclick="maybeClose(event,this)">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mtitle">👨‍👩‍👧 Wali / Chaperone</div>
+    <p style="font-size:14px;color:var(--t2);margin-bottom:20px;line-height:1.6">Invite a trusted family member to monitor your conversations — respecting Islamic values.</p>
+    <div class="form-g" style="margin-bottom:16px"><label class="form-l">Wali's Email Address</label><input class="form-i" id="waliEmail" placeholder="father@example.com"/></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div class="tog on" onclick="this.classList.toggle('on')"></div>
+      <span style="font-size:13px;color:var(--t2)">Enable Wali mode in all new conversations</span>
+    </div>
+    <button class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="enableWali()">Enable Wali Mode</button>
+    <button class="btn btn-g" onclick="closeModal('chaperoneModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ══ VERIFY MODAL ══ -->
+<div class="modal" id="verifyModal" onclick="maybeClose(event,this)">
+  <div class="msheet" style="text-align:center">
+    <div class="mhandle"></div>
+    <div class="mtitle" style="text-align:left">🛡️ Profile Verification</div>
+    <p style="font-size:14px;color:var(--t2);text-align:left;margin-bottom:16px;line-height:1.6">Take a selfie to prove you're real. Verified profiles receive 3× more matches.</p>
+    <div style="width:120px;height:120px;border-radius:50%;background:var(--bgs);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:52px;margin:0 auto 16px">📸</div>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:24px">Your selfie is compared to your profile photo securely. Never shown publicly.</p>
+    <button class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="showToast('📸 Camera verification coming soon');closeModal('verifyModal')">Take Selfie Now</button>
+    <button class="btn btn-g" onclick="closeModal('verifyModal')">Later</button>
+  </div>
+</div>
+
+<!-- ══ EDIT PROFILE MODAL ══ -->
+<div class="modal" id="editModal" onclick="maybeClose(event,this)">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mtitle">✏️ Edit Profile</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="form-g"><label class="form-l">About Me</label><textarea class="form-i" id="e-about" rows="3" style="resize:none" placeholder="Tell people about yourself..."></textarea></div>
+      <div class="form-row">
+        <div class="form-g"><label class="form-l">Height</label><input class="form-i" id="e-height" placeholder="5'8&quot;"/></div>
+        <div class="form-g"><label class="form-l">Education</label><select class="form-i" id="e-edu"><option>High School</option><option>Bachelor Degree</option><option>Masters Degree</option><option>PhD</option><option>Other</option></select></div>
+      </div>
+      <div class="form-g"><label class="form-l">Occupation</label><input class="form-i" id="e-occ" placeholder="Engineer, Doctor, Student..."/></div>
+      <div class="form-g"><label class="form-l">Languages</label><input class="form-i" id="e-lang" placeholder="English, Arabic, Urdu..."/></div>
+      <div class="form-g"><label class="form-l">Marital Status</label>
+        <select class="form-i" id="e-mar"><option>Single</option><option>Divorced</option><option>Widowed</option></select>
+      </div>
+      <div class="form-g"><label class="form-l">Interests (comma separated)</label><input class="form-i" id="e-interests" placeholder="Reading, Travel, Cooking..."/></div>
+      <button class="btn btn-p" onclick="saveProfile()">Save Profile ✓</button>
+      <button class="btn btn-g" onclick="closeModal('editModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROFILE VIEW MODAL ══ -->
+<div class="modal" id="profViewModal" onclick="maybeClose(event,this)">
+  <div class="msheet" style="max-height:95dvh"><div id="profViewContent"></div></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//   STATE
+// ════════════════════════════════════════════
+let token = localStorage.getItem('nm_token');
+let me = null;
+let discoverProfiles = [];
+let currentIdx = 0;
+let swipeHistory = [];
+let currentConvId = null;
+let currentMatchConv = null;
+let socket = null;
+let typingTimer = null;
+let exploreEthnicity = '';
+let exploreQuery = '';
+
+const API = ''; // same origin
+
+// ════════════════════════════════════════════
+//   INIT
+// ════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  if (token) {
+    const ok = await loadMe();
+    if (ok) { goTo('s-app'); initApp(); return; }
+  }
+  goTo('s-splash');
+});
+
+async function loadMe() {
+  try {
+    const r = await api('/api/auth/me');
+    if (!r.ok) { token = null; localStorage.removeItem('nm_token'); return false; }
+    me = await r.json();
+    return true;
+  } catch { return false; }
+}
+
+async function initApp() {
+  if (!me?.profile) return;
+  // Check for Stripe return
+  checkPremiumReturn();
+  // Update profile tab
+  updateProfileTab();
+  // Load all data
+  await Promise.all([loadDiscover(), loadMatches(), loadExplore()]);
+  // Connect socket
+  connectSocket();
+  // Push notifications (ask after 5s delay)
+  setTimeout(requestPushPermission, 5000);
+  // Show email verify banner if unverified
+  showVerifyBanner();
+  // Check boost status
+  checkBoostStatus();
+  // Service worker
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// ════════════════════════════════════════════
+//   API HELPER
+// ════════════════════════════════════════════
+function api(url, opts = {}) {
+  return fetch(API + url, {
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...opts.headers },
+    ...opts
+  });
+}
+
+// ════════════════════════════════════════════
+//   AUTH
+// ════════════════════════════════════════════
+let selectedGender = 'brother';
+
+function showAuth(tab) { goTo('s-auth'); switchAuth(tab); }
+function switchAuth(tab) {
+  document.getElementById('f-signup').style.display = tab === 'signup' ? 'flex' : 'none';
+  document.getElementById('f-login').style.display = tab === 'login' ? 'flex' : 'none';
+  document.getElementById('tab-signup-btn').classList.toggle('active', tab === 'signup');
+  document.getElementById('tab-login-btn').classList.toggle('active', tab === 'login');
+}
+function selGender(g) {
+  selectedGender = g;
+  document.getElementById('g-brother').classList.toggle('sel', g === 'brother');
+  document.getElementById('g-sister').classList.toggle('sel', g === 'sister');
+}
+
+async function doSignup() {
+  const btn = document.getElementById('signup-btn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+  try {
+    const body = {
+      name: document.getElementById('s-name').value.trim(),
+      gender: selectedGender,
+      age: parseInt(document.getElementById('s-age').value),
+      city: document.getElementById('s-city').value.trim(),
+      country: document.getElementById('s-country').value,
+      ethnicity: document.getElementById('s-ethnicity').value,
+      practice: document.getElementById('s-practice').value,
+      email: document.getElementById('s-email').value.trim(),
+      password: document.getElementById('s-pass').value,
+    };
+    if (!body.name || !body.age || !body.city || !body.email || !body.password) {
+      showToast('Please fill in all fields'); btn.disabled = false; btn.textContent = 'Create My Profile ✨'; return;
+    }
+    const r = await api('/api/auth/register', { method: 'POST', body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) { showToast('❌ ' + data.error); btn.disabled = false; btn.textContent = 'Create My Profile ✨'; return; }
+    token = data.token; me = data.user;
+    localStorage.setItem('nm_token', token);
+    showToast('🎉 Welcome to NikkahMatch, ' + me.profile?.name + '!');
+    goTo('s-app'); initApp();
+  } catch { showToast('Network error. Please try again.'); btn.disabled = false; btn.textContent = 'Create My Profile ✨'; }
+}
+
+async function doLogin() {
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const r = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: document.getElementById('l-email').value.trim(), password: document.getElementById('l-pass').value }) });
+    const data = await r.json();
+    if (!r.ok) { showToast('❌ ' + data.error); btn.disabled = false; btn.textContent = 'Sign In 🌙'; return; }
+    token = data.token; me = data.user;
+    localStorage.setItem('nm_token', token);
+    showToast('Welcome back, ' + me.profile?.name + '! 🌙');
+    goTo('s-app'); initApp();
+  } catch { showToast('Network error.'); btn.disabled = false; btn.textContent = 'Sign In 🌙'; }
+}
+
+async function demoLogin() {
+  document.getElementById('l-email').value = 'aisha@demo.com';
+  document.getElementById('l-pass').value = 'Demo123!';
+  switchAuth('login');
+  await doLogin();
+}
+
+function logout() {
+  token = null; me = null;
+  localStorage.removeItem('nm_token');
+  if (socket) socket.disconnect();
+  goTo('s-splash');
+  showToast('Signed out. Ma\'a salama 🌙');
+}
+
+// ════════════════════════════════════════════
+//   NAVIGATION
+// ════════════════════════════════════════════
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-v').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'matches') loadMatches();
+  if (tab === 'explore') loadExplore();
+}
+
+// ════════════════════════════════════════════
+//   PROFILE TAB
+// ════════════════════════════════════════════
+function updateProfileTab() {
+  const p = me?.profile;
+  if (!p) return;
+  document.getElementById('myName').textContent = p.name || '—';
+  document.getElementById('myLoc').textContent = `📍 ${p.city || '—'}, ${p.country || ''} · ${p.age || '?'} yrs`;
+  document.getElementById('myAbout').textContent = p.about || 'No bio yet. Tap Edit to add one.';
+  document.getElementById('st-given').textContent = p.likes_given || 0;
+  document.getElementById('st-matches').textContent = p.matches_count || 0;
+  document.getElementById('st-score').textContent = (p.profile_score || 0) + '%';
+  document.getElementById('d-eth').textContent = p.ethnicity || '—';
+  document.getElementById('d-prac').textContent = p.practice || '—';
+  document.getElementById('d-edu').textContent = p.education || '—';
+  document.getElementById('d-occ').textContent = p.occupation || '—';
+  document.getElementById('d-mar').textContent = p.marital_status || '—';
+  document.getElementById('d-lang').textContent = p.languages || '—';
+
+  const interests = Array.isArray(p.interests) ? p.interests : (p.interests ? JSON.parse(p.interests) : []);
+  document.getElementById('myInterests').innerHTML = interests.map(i => `<span class="tpill gold">${i}</span>`).join('') || '<span class="tpill">Add interests in Edit</span>';
+
+  const avEl = document.getElementById('myAv');
+  if (p.avatar_url) avEl.innerHTML = `<img src="${p.avatar_url}" alt="avatar"/>`;
+  else avEl.textContent = p.gender === 'sister' ? '👩' : '👨';
+
+  if (p.privacy_mode) document.getElementById('privacyTog').classList.add('on');
+
+  // Prefill edit modal
+  document.getElementById('e-about').value = p.about || '';
+  document.getElementById('e-height').value = p.height || '';
+  document.getElementById('e-occ').value = p.occupation || '';
+  document.getElementById('e-lang').value = p.languages || '';
+  document.getElementById('e-interests').value = interests.join(', ');
+}
+
+async function saveProfile() {
+  const interests = document.getElementById('e-interests').value.split(',').map(s => s.trim()).filter(Boolean);
+  const body = {
+    about: document.getElementById('e-about').value,
+    height: document.getElementById('e-height').value,
+    education: document.getElementById('e-edu').value,
+    occupation: document.getElementById('e-occ').value,
+    languages: document.getElementById('e-lang').value,
+    marital_status: document.getElementById('e-mar').value,
+    interests,
+  };
+  const r = await api('/api/profiles/me', { method: 'PUT', body: JSON.stringify(body) });
+  if (r.ok) {
+    const updated = await r.json();
+    me.profile = { ...me.profile, ...updated };
+    updateProfileTab();
+    closeModal('editModal');
+    showToast('✅ Profile updated!');
+  } else {
+    showToast('❌ Failed to save profile');
+  }
+}
+
+function togglePrivacy(el) {
+  el.classList.toggle('on');
+  api('/api/profiles/me', { method: 'PUT', body: JSON.stringify({ privacy_mode: el.classList.contains('on') }) });
+}
+
+// ════════════════════════════════════════════
+//   DISCOVER / SWIPE
+// ════════════════════════════════════════════
+async function loadDiscover() {
+  const area = document.getElementById('swipeArea');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div><div style="font-size:13px;color:var(--t2)">Finding matches...</div></div>';
+  try {
+    const r = await api('/api/profiles/discover?limit=20');
+    if (!r.ok) throw new Error();
+    discoverProfiles = await r.json();
+    currentIdx = 0;
+    renderCards();
+  } catch {
+    area.innerHTML = '<div class="empty"><div class="empty-ic">🌙</div><div class="empty-t">No matches found</div><div class="empty-tx">Try expanding your search filters</div><br/><button class="btn btn-o btn-sm" onclick="openModal(\'filterModal\')">Open Filters</button></div>';
+  }
+}
+
+function renderCards() {
+  const area = document.getElementById('swipeArea');
+  area.innerHTML = '';
+  const remaining = discoverProfiles.slice(currentIdx);
+  if (!remaining.length) {
+    area.innerHTML = '<div class="empty"><div class="empty-ic">🌙</div><div class="empty-t">All caught up!</div><div class="empty-tx">Check back later for new profiles.</div><br/><button class="btn btn-o btn-sm" onclick="loadDiscover()">Refresh</button></div>';
+    return;
+  }
+  const toShow = remaining.slice(0, 3).reverse();
+  toShow.forEach((p, i) => {
+    const card = document.createElement('div');
+    const cls = i === 0 ? 'back2' : i === 1 ? 'back' : 'front';
+    card.className = `s-card ${cls}`;
+    card.dataset.id = p.id;
+
+    const photos = Array.isArray(p.photos) ? p.photos : (p.photos ? JSON.parse(p.photos) : []);
+    const interests = Array.isArray(p.interests) ? p.interests : (p.interests ? JSON.parse(p.interests) : []);
+    const imgContent = photos[0] ? `<img src="${photos[0]}" alt="${p.name}" loading="lazy"/>` : (p.gender === 'sister' ? '👩' : '👨');
+
+    card.innerHTML = `
+      <div class="card-img">${imgContent}</div>
+      ${p.is_verified ? '<div class="ver-badge">✓ Verified</div>' : ''}
+      <div class="like-ind">LIKE ♥</div>
+      <div class="nope-ind">PASS ✕</div>
+      <div class="card-ov">
+        <div style="display:flex;align-items:baseline;gap:10px">
+          <span class="card-name">${p.name}</span><span class="card-age">${p.age}</span>
+        </div>
+        <div class="card-loc">📍 ${p.city}, ${p.country} · ${p.ethnicity || ''}</div>
+        <div class="card-tags">
+          <span class="ctag">${p.practice || ''}</span>
+          ${interests.slice(0,3).map(h=>`<span class="ctag">${h}</span>`).join('')}
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:10px;cursor:pointer" onclick="viewProfile('${p.id}')">View full profile →</div>
+      </div>`;
+    if (i === toShow.length - 1) setupSwipe(card);
+    area.appendChild(card);
+  });
+}
+
+function setupSwipe(card) {
+  let sx = 0, dx = 0, dragging = false;
+  const onStart = e => { dragging = true; sx = e.touches?.[0].clientX ?? e.clientX; card.style.transition = 'none'; };
+  const onMove = e => {
+    if (!dragging) return;
+    dx = (e.touches?.[0].clientX ?? e.clientX) - sx;
+    card.style.transform = `translateX(${dx}px) rotate(${dx*.08}deg)`;
+    const li = card.querySelector('.like-ind'), ni = card.querySelector('.nope-ind');
+    if (dx > 20) { li.style.opacity = Math.min(dx/80,1); ni.style.opacity = 0; }
+    else if (dx < -20) { ni.style.opacity = Math.min(-dx/80,1); li.style.opacity = 0; }
+    else { li.style.opacity = 0; ni.style.opacity = 0; }
+  };
+  const onEnd = () => {
+    if (!dragging) return; dragging = false;
+    card.style.transition = 'transform .3s ease';
+    if (dx > 80) swipeCard('right');
+    else if (dx < -80) swipeCard('left');
+    else { card.style.transform = ''; card.querySelector('.like-ind').style.opacity = 0; card.querySelector('.nope-ind').style.opacity = 0; }
+    dx = 0;
+  };
+  card.addEventListener('mousedown', onStart); card.addEventListener('mousemove', onMove); card.addEventListener('mouseup', onEnd);
+  card.addEventListener('touchstart', onStart, {passive:true}); card.addEventListener('touchmove', onMove, {passive:true}); card.addEventListener('touchend', onEnd);
+}
+
+async function swipeCard(dir) {
+  const front = document.querySelector('.s-card.front');
+  if (!front) return;
+  const profileId = front.dataset.id;
+  swipeHistory.push({ idx: currentIdx, id: profileId, dir });
+  front.classList.add(dir === 'left' ? 'swiping-l' : 'swiping-r');
+
+  if (dir !== 'left') {
+    try {
+      const r = await api('/api/matches/like', { method: 'POST', body: JSON.stringify({ targetId: profileId, type: dir === 'right' ? 'like' : 'superlike' }) });
+      const data = await r.json();
+      if (data.isMatch && data.conversation) {
+        currentMatchConv = data.conversation;
+        const p = discoverProfiles.find(x => x.id === profileId);
+        showMatch(p);
+        return; // renderCards called after match dismissed
+      }
+    } catch {}
+  } else {
+    api('/api/matches/like', { method: 'POST', body: JSON.stringify({ targetId: profileId, type: 'pass' }) });
+  }
+
+  setTimeout(() => { currentIdx++; renderCards(); }, 450);
+}
+
+function undoSwipe() {
+  if (!swipeHistory.length) { showToast('Nothing to undo'); return; }
+  const last = swipeHistory.pop();
+  currentIdx = last.idx;
+  renderCards();
+  showToast('↩️ Undo successful');
+}
+
+async function superLike() {
+  // Check daily super like limit
+  const r = await api('/api/boost/super-like', { method: 'POST' });
+  const data = await r.json();
+  if (!r.ok) {
+    if (data.requiresPremium) { openModal('premiumModal'); return; }
+    showToast('❌ ' + data.error);
+    return;
+  }
+  const slEl = document.getElementById('superLikeCount');
+  if (slEl) slEl.textContent = data.remaining + '/' + (me?.profile?.is_premium ? 5 : 1);
+  showToast(`⭐ Super Like sent! (${data.remaining} remaining today)`);
+  setTimeout(() => swipeCard('superlike'), 300);
+}
+
+// ════════════════════════════════════════════
+//   MATCH NOTIFICATION
+// ════════════════════════════════════════════
+function showMatch(p) {
+  document.getElementById('matchName').textContent = p?.name || 'Someone';
+  const otherEl = document.getElementById('matchAvOther');
+  const photos = Array.isArray(p?.photos) ? p.photos : [];
+  if (photos[0]) otherEl.innerHTML = `<img src="${photos[0]}" style="width:100%;height:100%;object-fit:cover"/>`;
+  else otherEl.textContent = p?.gender === 'sister' ? '👩' : '👨';
+  document.getElementById('matchNotif').classList.add('show');
+}
+
+function closeMatch() {
+  document.getElementById('matchNotif').classList.remove('show');
+  currentIdx++;
+  renderCards();
+  loadMatches();
+}
+
+function openMatchChat() {
+  document.getElementById('matchNotif').classList.remove('show');
+  currentIdx++;
+  renderCards();
+  loadMatches();
+  if (currentMatchConv) openChat({ conversationId: currentMatchConv.id, name: document.getElementById('matchName').textContent });
+}
+
+// ════════════════════════════════════════════
+//   EXPLORE
+// ════════════════════════════════════════════
+async function loadExplore(q = '', ethnicity = '') {
+  const grid = document.getElementById('exploreGrid');
+  grid.innerHTML = '<div class="loading" style="grid-column:1/-1"><div class="spinner"></div></div>';
+  const params = new URLSearchParams({ limit: 20 });
+  if (q) params.set('q', q);
+  if (ethnicity) params.set('ethnicity', ethnicity);
+  try {
+    const r = await api('/api/profiles/explore?' + params);
+    const profiles = r.ok ? await r.json() : [];
+    if (!profiles.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-ic">🔍</div><div class="empty-t">No results</div></div>'; return; }
+    grid.innerHTML = profiles.map(p => {
+      const photos = Array.isArray(p.photos) ? p.photos : (p.photos ? JSON.parse(p.photos) : []);
+      const img = photos[0] ? `<img src="${photos[0]}" loading="lazy"/>` : (p.gender === 'sister' ? '👩' : '👨');
+      return `<div class="ecard" onclick="viewProfile('${p.id}')">
+        ${img}
+        ${p.is_verified ? '<div style="position:absolute;top:8px;left:8px;background:var(--gold);color:#1a0a00;font-size:10px;padding:3px 8px;border-radius:10px;font-weight:700">✓ Verified</div>' : ''}
+        <button class="eheart" onclick="event.stopPropagation();likeFromExplore('${p.id}',this)">🤍</button>
+        <div class="ecard-ov"><div class="ecard-name">${p.name}, ${p.age}</div><div class="ecard-info">📍 ${p.city}</div></div>
+      </div>`;
+    }).join('');
+  } catch { grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-t">Failed to load</div></div>'; }
+}
+
+async function likeFromExplore(id, btn) {
+  btn.textContent = '❤️';
+  try { await api('/api/matches/like', { method: 'POST', body: JSON.stringify({ targetId: id, type: 'like' }) }); }
+  catch {}
+}
+
+function chipActive(el, ethnicity) {
+  document.querySelectorAll('#exploreChips .fchip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  exploreEthnicity = ethnicity;
+  loadExplore(exploreQuery, ethnicity);
+}
+
+function filterExplore(q) { exploreQuery = q; loadExplore(q, exploreEthnicity); }
+
+// ════════════════════════════════════════════
+//   MATCHES
+// ════════════════════════════════════════════
+async function loadMatches() {
+  try {
+    const r = await api('/api/matches');
+    if (!r.ok) return;
+    const matches = await r.json();
+
+    // New matches row (no messages yet)
+    const newRow = document.getElementById('newMatchesRow');
+    const newMatches = matches.filter(m => !m.lastMessage || m.lastMessage.type === 'system');
+    newRow.innerHTML = newMatches.length ? newMatches.map(m => {
+      const p = m.profile;
+      const photos = Array.isArray(p.photos) ? p.photos : [];
+      const img = photos[0] ? `<img src="${photos[0]}" style="width:100%;height:100%;object-fit:cover"/>` : (p.gender === 'sister' ? '👩' : '👨');
+      return `<div class="m-bubble" onclick="openChatFromMatch(${JSON.stringify(m).replace(/"/g,'&quot;')})">
+        <div class="m-av">${img}</div>
+        <div class="m-av-nm">${p.name}</div>
+      </div>`;
+    }).join('') : '<div style="padding:8px;font-size:13px;color:var(--t3)">Like profiles to get matches!</div>';
+
+    // Conversations
+    const list = document.getElementById('convosList');
+    const withMsgs = matches.filter(m => m.lastMessage && m.lastMessage.type === 'text');
+    list.innerHTML = withMsgs.length ? withMsgs.map(m => {
+      const p = m.profile;
+      const photos = Array.isArray(p.photos) ? p.photos : [];
+      const img = photos[0] ? `<img src="${photos[0]}" style="width:100%;height:100%;object-fit:cover"/>` : (p.gender === 'sister' ? '👩' : '👨');
+      const time = m.lastMessage ? formatTime(m.lastMessage.created_at) : '';
+      return `<div class="ci ${m.unreadCount > 0 ? 'unread' : ''}" onclick="openChatFromMatch(${JSON.stringify(m).replace(/"/g,'&quot;')})">
+        <div class="ci-av">${img}</div>
+        <div class="ci-info">
+          <div class="ci-nm">${p.name} ${p.is_verified ? '✓' : ''}</div>
+          <div class="ci-pre">${m.lastMessage?.content || 'Say Salam!'}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div class="ci-time">${time}</div>
+          ${m.unreadCount > 0 ? `<div class="udot"></div>` : ''}
+        </div>
+      </div>`;
+    }).join('') : '<div style="padding:16px;font-size:13px;color:var(--t3);text-align:center">No conversations yet. Send the first message!</div>';
+
+    // Update badge
+    const totalUnread = matches.reduce((s, m) => s + (m.unreadCount || 0), 0);
+    const badge = document.querySelector('#ni-matches .badge');
+    if (totalUnread > 0) {
+      if (!badge) { const b = document.createElement('div'); b.className = 'badge'; b.textContent = totalUnread; document.querySelector('#ni-matches .ni-ic').appendChild(b); }
+      else badge.textContent = totalUnread;
+    } else if (badge) badge.remove();
+  } catch(e) { console.error('loadMatches', e); }
+}
+
+function openChatFromMatch(m) {
+  const photos = Array.isArray(m.profile.photos) ? m.profile.photos : [];
+  openChat({ conversationId: m.conversationId, name: m.profile.name, photo: photos[0], gender: m.profile.gender });
+}
+
+// ════════════════════════════════════════════
+//   VIEW PROFILE MODAL
+// ════════════════════════════════════════════
+async function viewProfile(id) {
+  document.getElementById('profViewContent').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  openModal('profViewModal');
+  try {
+    const r = await api('/api/profiles/' + id);
+    const p = r.ok ? await r.json() : null;
+    if (!p) { document.getElementById('profViewContent').innerHTML = '<div class="empty"><div class="empty-t">Profile not found</div></div>'; return; }
+    const photos = Array.isArray(p.photos) ? p.photos : [];
+    const interests = Array.isArray(p.interests) ? p.interests : [];
+    const img = photos[0] ? `<img src="${photos[0]}" style="width:100%;height:100%;object-fit:cover"/>` : (p.gender === 'sister' ? '👩' : '👨');
+    document.getElementById('profViewContent').innerHTML = `
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="width:120px;height:120px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden;background:var(--bgs)">${img}</div>
+        <div style="font-family:var(--fd);font-size:24px;font-weight:700">${p.name}, ${p.age}</div>
+        <div style="font-size:14px;color:var(--t2);margin-top:4px">📍 ${p.city}, ${p.country} ${p.is_verified ? '· ✓ Verified' : ''}</div>
+      </div>
+      <p style="font-size:14px;color:var(--creamd);line-height:1.7;margin-bottom:20px">${p.about || 'No bio yet.'}</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
+        ${[['Ethnicity',p.ethnicity],['Practice',p.practice],['Height',p.height],['Education',p.education],['Marital',p.marital_status],['Languages',p.languages]].filter(([,v])=>v).map(([k,v])=>`<div style="background:var(--bgs);border:1px solid var(--b1);border-radius:12px;padding:12px"><div style="font-size:11px;color:var(--t3)">${k}</div><div style="font-size:14px;font-weight:600;margin-top:2px">${v}</div></div>`).join('')}
+      </div>
+      ${interests.length ? `<div style="margin-bottom:20px"><div style="font-size:12px;color:var(--gold);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">Interests</div><div class="tags-row">${interests.map(i=>`<span class="tpill">${i}</span>`).join('')}</div></div>` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-o" onclick="doPass('${p.id}')">✕ Pass</button>
+        <button class="btn btn-p" onclick="doLike('${p.id}')">♥ Like</button>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="reportUser('${p.id}')" style="width:100%;margin-top:8px">🚩 Report</button>
+    `;
+  } catch { document.getElementById('profViewContent').innerHTML = '<div class="empty"><div class="empty-t">Failed to load</div></div>'; }
+}
+
+async function doLike(id) {
+  const r = await api('/api/matches/like', { method: 'POST', body: JSON.stringify({ targetId: id, type: 'like' }) });
+  const data = await r.json();
+  closeModal('profViewModal');
+  if (data.isMatch) { const p = discoverProfiles.find(x => x.id === id); currentMatchConv = data.conversation; showMatch(p || { name: 'Someone' }); }
+  else showToast('💛 Like sent!');
+}
+
+async function doPass(id) {
+  api('/api/matches/like', { method: 'POST', body: JSON.stringify({ targetId: id, type: 'pass' }) });
+  closeModal('profViewModal');
+}
+
+async function reportUser(id) {
+  await api('/api/matches/report', { method: 'POST', body: JSON.stringify({ targetId: id, reason: 'Inappropriate behaviour' }) });
+  closeModal('profViewModal');
+  showToast('🚩 Report submitted. Thank you.');
+}
+
+// ════════════════════════════════════════════
+//   CHAT
+// ════════════════════════════════════════════
+async function openChat(opts) {
+  currentConvId = opts.conversationId;
+  document.getElementById('chatName').textContent = opts.name || 'Chat';
+  const avEl = document.getElementById('chatAv');
+  if (opts.photo) avEl.innerHTML = `<img src="${opts.photo}" style="width:100%;height:100%;object-fit:cover"/>`;
+  else avEl.textContent = opts.gender === 'sister' ? '👩' : '👨';
+  document.getElementById('chatStatus').textContent = '● Loading...';
+
+  goTo('s-chat');
+  await loadMessages();
+
+  if (socket) {
+    socket.emit('messages:read', { conversationId: currentConvId });
+    socket.to?.(`conv:${currentConvId}`);
+  }
+}
+
+async function loadMessages() {
+  const area = document.getElementById('chatMsgs');
+  try {
+    const r = await api('/api/messages/' + currentConvId);
+    if (!r.ok) { area.innerHTML = '<div class="loading"><div class="empty-t">Could not load messages</div></div>'; return; }
+    const msgs = await r.json();
+    renderMessages(msgs);
+    document.getElementById('chatStatus').textContent = '● Online';
+  } catch { area.innerHTML = '<div class="loading"><div class="empty-t">Network error</div></div>'; }
+}
+
+function renderMessages(msgs) {
+  const area = document.getElementById('chatMsgs');
+  area.innerHTML = '<div style="text-align:center;font-size:12px;color:var(--t3);padding:8px 0">🔒 End-to-end encrypted</div>';
+  msgs.forEach(m => appendMessage(m, false));
+  area.scrollTop = area.scrollHeight;
+}
+
+function appendMessage(m, scroll = true) {
+  const area = document.getElementById('chatMsgs');
+  const isMe = m.sender_id === me?.profile?.id;
+  const isSystem = m.type === 'system';
+  const time = formatTime(m.created_at);
+  const div = document.createElement('div');
+  div.className = isSystem ? 'mg' : `mg ${isMe ? 'me' : 'them'}`;
+  div.innerHTML = `<div class="mb ${isSystem ? 'sys' : (isMe ? 'me' : 'them')}">${escHtml(m.content)}</div>${!isSystem ? `<div class="m-time">${time}${isMe && m.read_at ? ' ✓✓' : ''}</div>` : ''}`;
+  area.appendChild(div);
+  if (scroll) area.scrollTop = area.scrollHeight;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('msgInp');
+  const text = inp.value.trim();
+  if (!text || !currentConvId) return;
+  inp.value = '';
+
+  if (socket?.connected) {
+    socket.emit('message:send', { conversationId: currentConvId, content: text });
+  } else {
+    // Fallback to REST
+    const r = await api('/api/messages/' + currentConvId, { method: 'POST', body: JSON.stringify({ content: text }) });
+    if (r.ok) { const m = await r.json(); appendMessage(m); }
+    else { const d = await r.json(); if (d.requiresPremium) openModal('premiumModal'); else showToast('❌ ' + d.error); }
+  }
+}
+
+function chatKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+
+let typingTimeout;
+function onTyping() {
+  if (!socket || !currentConvId) return;
+  socket.emit('typing:start', { conversationId: currentConvId });
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => socket.emit('typing:stop', { conversationId: currentConvId }), 1500);
+}
+
+// ════════════════════════════════════════════
+//   SOCKET.IO
+// ════════════════════════════════════════════
+function connectSocket() {
+  if (!token) return;
+  socket = io({ auth: { token } });
+
+  socket.on('connect', () => console.log('🟢 Socket connected'));
+  socket.on('connect_error', err => console.log('🔴 Socket error', err.message));
+
+  socket.on('message:new', msg => {
+    if (msg.conversation_id === currentConvId && document.getElementById('s-chat').classList.contains('active')) {
+      appendMessage(msg);
+      socket.emit('messages:read', { conversationId: currentConvId });
+    } else {
+      showToast('💬 New message!');
+      loadMatches();
+    }
+  });
+
+  socket.on('typing:start', ({ name }) => {
+    if (document.getElementById('s-chat').classList.contains('active')) {
+      document.getElementById('typingName').textContent = name;
+      document.getElementById('typingInd').style.display = 'flex';
+    }
+  });
+  socket.on('typing:stop', () => { document.getElementById('typingInd').style.display = 'none'; });
+
+  socket.on('user:online', ({ profileId }) => {
+    if (currentConvId) document.getElementById('chatStatus').textContent = '● Online now';
+  });
+  socket.on('user:offline', () => {
+    document.getElementById('chatStatus').textContent = '● Offline';
+  });
+
+  socket.on('error:premium', ({ message }) => { showToast('👑 ' + message); openModal('premiumModal'); });
+  socket.on('messages:read', ({ conversationId }) => { /* could add read receipt UI */ });
+}
+
+// ════════════════════════════════════════════
+//   CHAPERONE
+// ════════════════════════════════════════════
+async function enableWali() {
+  const email = document.getElementById('waliEmail').value;
+  if (!email) { showToast('Please enter Wali email'); return; }
+  await api('/api/profiles/me', { method: 'PUT', body: JSON.stringify({ chaperone_email: email, chaperone_active: true }) });
+  closeModal('chaperoneModal');
+  document.getElementById('chapBanner').style.display = 'flex';
+  showToast('👨‍👩‍👧 Wali invitation sent!');
+}
+
+// ════════════════════════════════════════════
+//   MODALS & UI
+// ════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function maybeClose(e, el) { if (e.target === el) closeModal(el.id); }
+
+function updAge() {
+  const min = parseInt(document.getElementById('ageMin').value);
+  const max = parseInt(document.getElementById('ageMax').value);
+  document.getElementById('ageLbl').textContent = `${Math.min(min,max)} – ${Math.max(min,max)}`;
+}
+
+function chipSet(el) {
+  document.querySelectorAll('#tab-discover .fchip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selPlan(el) {
+  document.querySelectorAll('.pplan').forEach(p => p.classList.remove('pop'));
+  el.classList.add('pop');
+}
+
+// ════════════════════════════════════════════
+//   TOAST
+// ════════════════════════════════════════════
+let toastTmr;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTmr);
+  toastTmr = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ════════════════════════════════════════════
+//   HELPERS
+// ════════════════════════════════════════════
+function formatTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), now = new Date();
+  const diff = now - d;
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+  if (diff < 86400000) return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if (diff < 604800000) return d.toLocaleDateString([],{weekday:'short'});
+  return d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function debounce(fn, delay) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
+// ════════════════════════════════════════════
+//   STRIPE CHECKOUT
+// ════════════════════════════════════════════
+let selectedPlan = '3months';
+
+function selPlan(el) {
+  document.querySelectorAll('.pplan').forEach(p => p.classList.remove('pop'));
+  el.classList.add('pop');
+  // derive plan id from duration text
+  const txt = el.querySelector('.pp-dur')?.textContent || '';
+  if (txt.includes('Week')) selectedPlan = 'weekly';
+  else if (txt.includes('Month') && !txt.includes('3')) selectedPlan = 'monthly';
+  else selectedPlan = '3months';
+}
+
+async function startCheckout() {
+  const btn = document.getElementById('subscribeBtn');
+  btn.textContent = '⏳ Loading...'; btn.disabled = true;
+  try {
+    const r = await api('/api/payments/create-checkout', {
+      method: 'POST',
+      body: JSON.stringify({ plan: selectedPlan })
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      showToast('❌ ' + (data.error || 'Failed'));
+      btn.textContent = '🔒 Subscribe Now'; btn.disabled = false;
+      return;
+    }
+    // Redirect to Stripe Checkout
+    window.location.href = data.url;
+  } catch {
+    showToast('Network error. Please try again.');
+    btn.textContent = '🔒 Subscribe Now'; btn.disabled = false;
+  }
+}
+
+// Check for ?premium=success on page load
+function checkPremiumReturn() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('premium') === 'success') {
+    history.replaceState({}, '', '/');
+    showToast('👑 Premium activated! Welcome to NikkahMatch Premium!');
+    // Re-verify premium status
+    api('/api/payments/verify-premium').then(r => r.json()).then(d => {
+      if (d.isPremium && me?.profile) me.profile.is_premium = 1;
+    });
+  }
+  if (params.get('premium') === 'cancelled') {
+    history.replaceState({}, '', '/');
+    showToast('Payment cancelled. No charge was made.');
+  }
+}
+
+// ════════════════════════════════════════════
+//   PUSH NOTIFICATIONS
+// ════════════════════════════════════════════
+async function requestPushPermission() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+  if (Notification.permission === 'granted') { await subscribeToPush(); return; }
+  if (Notification.permission === 'denied') return;
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') await subscribeToPush();
+}
+
+async function subscribeToPush() {
+  try {
+    // Get VAPID public key from server
+    const r = await api('/api/payments/vapid-public-key');
+    const { publicKey } = await r.json();
+    if (!publicKey) return; // push not configured
+
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey)
+    });
+    // Send subscription to server
+    await api('/api/payments/push-subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ subscription: sub.toJSON() })
+    });
+    console.log('✅ Push notifications subscribed');
+  } catch (e) {
+    console.log('Push subscription failed:', e.message);
+  }
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+}
+
+// ════════════════════════════════════════════
+//   BOOST UI
+// ════════════════════════════════════════════
+async function activateBoost() {
+  const r = await api('/api/boost/activate', { method: 'POST' });
+  const data = await r.json();
+  if (!r.ok) {
+    if (data.requiresPremium) { openModal('premiumModal'); return; }
+    showToast('❌ ' + data.error);
+    return;
+  }
+  showToast('🚀 Profile boosted for 30 minutes!');
+}
+
+async function checkBoostStatus() {
+  try {
+    const r = await api('/api/boost/status');
+    if (!r.ok) return;
+    const data = await r.json();
+    const boostBtn = document.getElementById('boostBtn');
+    if (boostBtn) {
+      if (data.boosted) {
+        const mins = Math.max(0, Math.round((new Date(data.boostExpiresAt) - new Date()) / 60000));
+        boostBtn.textContent = `🚀 Boosted (${mins}m left)`;
+        boostBtn.style.color = 'var(--green)';
+      } else {
+        boostBtn.textContent = '🚀 Boost Profile';
+        boostBtn.style.color = '';
+      }
+    }
+    // Update super like count badge
+    const slEl = document.getElementById('superLikeCount');
+    if (slEl) slEl.textContent = data.superLikesRemaining + '/' + data.superLikesTotal;
+  } catch (_) {}
+}
+
+// ════════════════════════════════════════════
+//   FORGOT PASSWORD FLOW
+// ════════════════════════════════════════════
+async function forgotPassword() {
+  const email = prompt('Enter your email address to receive a reset link:');
+  if (!email) return;
+  const r = await api('/api/verify/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email })
+  });
+  const data = await r.json();
+  showToast('📧 ' + (data.message || 'Reset email sent'));
+}
+
+// ════════════════════════════════════════════
+//   EMAIL VERIFICATION BANNER
+// ════════════════════════════════════════════
+function showVerifyBanner() {
+  if (!me || me.email_verified) return;
+  const existing = document.getElementById('verifyBanner');
+  if (existing) return;
+  const banner = document.createElement('div');
+  banner.id = 'verifyBanner';
+  banner.style.cssText = 'background:rgba(201,146,42,.15);border-bottom:1px solid rgba(201,146,42,.3);padding:10px 20px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--goldl);flex-shrink:0;z-index:25;position:relative';
+  banner.innerHTML = `<span>✉️</span><span style="flex:1">Please verify your email to unlock all features</span><button onclick="sendVerifyCode()" style="background:var(--gold);color:#1a0a00;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer">Verify Now</button><span onclick="this.parentElement.remove()" style="cursor:pointer;color:var(--t3)">✕</span>`;
+  const appScreen = document.getElementById('s-app');
+  const hdr = appScreen.querySelector('.app-hdr');
+  hdr.after(banner);
+}
+
+async function sendVerifyCode() {
+  const r = await api('/api/verify/send-code', { method: 'POST', body: JSON.stringify({ email: me.email }) });
+  if (r.ok) {
+    const code = prompt('Enter the 6-digit code sent to ' + me.email + ':');
+    if (!code) return;
+    const r2 = await api('/api/verify/confirm-code', { method: 'POST', body: JSON.stringify({ email: me.email, code }) });
+    const d = await r2.json();
+    if (r2.ok) { showToast('✅ Email verified!'); me.email_verified = 1; document.getElementById('verifyBanner')?.remove(); }
+    else showToast('❌ ' + d.error);
+  } else showToast('❌ Failed to send code');
+}
+
+// ════════════════════════════════════════════
+//   INSTALL PWA PROMPT
+// ════════════════════════════════════════════
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  // Show install button after 30s if not installed
+  setTimeout(() => {
+    if (deferredInstallPrompt) showInstallBanner();
+  }, 30000);
+});
+
+function showInstallBanner() {
+  if (document.getElementById('installBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'installBanner';
+  banner.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--bgc);border:1px solid var(--b2);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:380px;width:calc(100% - 40px)';
+  banner.innerHTML = `<span style="font-size:28px">🌙</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Install NikkahMatch</div><div style="font-size:12px;color:var(--t2)">Add to home screen for the best experience</div></div><button onclick="installPWA()" style="background:var(--gold);color:#1a0a00;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">Install</button><button onclick="this.closest('#installBanner').remove()" style="background:none;border:none;color:var(--t3);font-size:18px;cursor:pointer">✕</button>`;
+  document.body.appendChild(banner);
+}
+
+async function installPWA() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('installBanner')?.remove();
+  if (outcome === 'accepted') showToast('🎉 App installed!');
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner')?.remove();
+  deferredInstallPrompt = null;
+});
+
+</script>
+</body>
+</html>
